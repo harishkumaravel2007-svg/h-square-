@@ -15,7 +15,7 @@ import {
   Award
 } from 'lucide-react';
 import { api, getAssetUrl } from '../services/api';
-import { Service, Project, Review, ReviewStats, FounderInfo } from '../types';
+import { Service, Project, Review, ReviewStats } from '../types';
 import { RatingStars } from '../components/RatingStars';
 import { Logo } from '../components/Logo';
 
@@ -24,27 +24,24 @@ export const Home: React.FC = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [stats, setStats] = useState<ReviewStats | null>(null);
-  const [founder, setFounder] = useState<FounderInfo | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadData() {
       try {
-        const [servicesRes, projectsRes, reviewsRes, founderRes] = await Promise.all([
+        const [servicesRes, projectsRes, reviewsRes] = await Promise.all([
           api.getServices().catch(() => ({ services: [] })),
           api.getProjects().catch(() => ({ projects: [] })),
           api.getReviews().catch(() => ({
             reviews: [],
             stats: { total: 0, average: 0, distribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } }
-          })),
-          api.getFounder().catch(() => null)
+          }))
         ]);
 
         setServices(servicesRes.services);
         setProjects(projectsRes.projects.slice(0, 3));
         setReviews(reviewsRes.reviews.slice(0, 3));
         setStats(reviewsRes.stats);
-        setFounder(founderRes);
       } catch (err) {
         console.error('Error fetching home data:', err);
       } finally {
@@ -118,19 +115,19 @@ export const Home: React.FC = () => {
               </Link>
             </div>
 
-            {/* Real Rating Badge - Strict: Only verified published reviews */}
+            {/* Real Rating Badge - Dynamic Approved Client Reviews */}
             <div className="pt-8 border-t border-slate-800/80 flex flex-wrap items-center gap-6 text-xs text-slate-400">
               {stats && stats.total > 0 ? (
                 <div className="flex items-center gap-3 bg-white/5 px-4 py-2 rounded-xl border border-white/10">
                   <RatingStars rating={stats.average} size="sm" />
                   <span className="text-slate-200 font-medium">
-                    {stats.average} / 5.0 rating based on {stats.total} verified {stats.total === 1 ? 'review' : 'reviews'}
+                    Trusted Client Reviews: {stats.total}{stats.total >= 10 ? '+' : ''} &bull; {stats.average} / 5.0
                   </span>
                 </div>
               ) : (
                 <div className="flex items-center gap-2 text-slate-400">
                   <ShieldCheck className="w-4 h-4 text-[#C6A15B]" />
-                  <span>Verified Client Feedback System Active &bull; Transparent, genuine reviews only</span>
+                  <span>Verified Client Feedback System Active &bull; Moderated database reviews</span>
                 </div>
               )}
 
@@ -194,80 +191,6 @@ export const Home: React.FC = () => {
               </Link>
             </div>
           ))}
-        </div>
-      </section>
-
-      {/* Founder Spotlight Preview */}
-      <section className="py-20 bg-white border-y border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Visual Portrait */}
-            <div className="lg:col-span-5 flex justify-center">
-              <div className="relative w-72 sm:w-80 aspect-square rounded-3xl overflow-hidden border-2 border-[#C6A15B]/40 shadow-premium bg-[#101B33]">
-                <img
-                  src={getAssetUrl(founder?.photo_url) || '/assets/harish-founder.jpg'}
-                  alt="Harish K - Founder & Managing Director of PIVO TECH"
-                  className="w-full h-full object-cover object-top"
-                />
-              </div>
-            </div>
-
-            {/* Founder Narrative */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#101B33]/5 text-xs font-semibold text-[#101B33] border border-slate-200">
-                <Sparkles className="w-3.5 h-3.5 text-[#C6A15B]" />
-                <span>Leadership &amp; Technical Vision</span>
-              </div>
-
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#101B33] tracking-tight">
-                "Modern technology is not just for tech giants — it is the single greatest growth lever for every ambitious business."
-              </h2>
-
-              <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
-                "{founder?.bio || "Hello, I'm Harish K, Founder & Managing Director of PIVO TECH. I focus on building modern websites, digital growth solutions, AI-powered agents and business automation systems. My goal is to help businesses establish a strong digital presence, improve productivity and grow through practical technology solutions."}"
-              </p>
-
-              <div className="grid grid-cols-2 gap-4 py-3 border-y border-slate-100">
-                <div>
-                  <span className="block text-xs uppercase tracking-wider text-slate-400 font-medium">Founder &amp; Managing Director</span>
-                  <span className="text-base font-bold text-[#101B33]">Harish K</span>
-                  <span className="block text-xs text-[#C6A15B] font-semibold">{founder?.tagline || 'Build. Grow. Automate.'}</span>
-                </div>
-                <div>
-                  <span className="block text-xs uppercase tracking-wider text-slate-400 font-medium">Headquarters</span>
-                  <span className="text-base font-bold text-[#101B33]">Theni, Tamil Nadu, India</span>
-                  <span className="block text-xs text-slate-500">India &amp; International</span>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <Link
-                  to="/founder"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#101B33] text-white hover:bg-[#1C2C4E] transition-colors"
-                >
-                  <span>Meet the Founder</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <a
-                  href={`https://wa.me/919944245043?text=${encodeURIComponent("Hello Harish, I would like to discuss a digital technology project with PIVO TECH.")}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-[#101B33] bg-[#E5C378]/20 hover:bg-[#E5C378]/30 border border-[#C6A15B]/40 transition-colors"
-                >
-                  <span>Contact Founder (WhatsApp)</span>
-                </a>
-                <a
-                  href={founder?.linkedin || "https://www.linkedin.com/in/harish-k-303480401/"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors border border-slate-200"
-                >
-                  <span>LinkedIn</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -371,6 +294,12 @@ export const Home: React.FC = () => {
               <p className="text-slate-400 text-sm mt-1 max-w-xl">
                 All published reviews are submitted by verified collaborators and reviewed for authenticity. We never publish fabricated testimonials.
               </p>
+              <div className="flex items-center gap-3 mt-3">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1C2C4E] text-xs font-semibold text-[#E5C378] border border-[#C6A15B]/40">
+                  <Award className="w-3.5 h-3.5 text-[#C6A15B]" />
+                  <span>Trusted Client Reviews: {stats?.total ?? reviews.length}{stats && stats.total >= 10 ? '+' : ''}</span>
+                </span>
+              </div>
             </div>
 
             <div className="flex items-center gap-4">
@@ -441,7 +370,7 @@ export const Home: React.FC = () => {
             <Logo variant="dark" symbolOnly size="md" />
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#101B33] tracking-tight mb-4">
-            Start Building with PIVO TECH
+            Start Building with H SQUARE
           </h2>
           <p className="text-slate-600 text-base leading-relaxed mb-8 max-w-xl mx-auto">
             Whether you need a custom corporate website, full-funnel digital marketing, or an autonomous AI assistant, we engineer solutions designed to succeed.
@@ -451,11 +380,11 @@ export const Home: React.FC = () => {
               to="/contact"
               className="inline-flex items-center gap-2 px-7 py-3.5 rounded-lg text-sm font-semibold bg-[#101B33] text-white hover:bg-[#1C2C4E] transition-all shadow-md active:scale-95"
             >
-              <span>Contact Harish K &bull; PIVO TECH</span>
+              <span>Initiate Project Consultation &bull; H SQUARE</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <a
-              href="https://wa.me/919944245043"
+              href="https://wa.me/919944245043?text=Hello%20H%20SQUARE%2C%20I%20would%20like%20to%20discuss%20a%20digital%20project%20for%20my%20business."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm"

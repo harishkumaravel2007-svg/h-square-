@@ -92,7 +92,7 @@ export const EnquiriesTab: React.FC = () => {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `pivotech_client_leads_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `hsquare_client_leads_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -337,7 +337,7 @@ export const EnquiriesTab: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2">
                   <a
                     href={`https://wa.me/${enq.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                      `Hello ${enq.full_name}, this is Harish K from PIVO TECH regarding your inquiry (${enq.lead_id || `#${enq.id}`}) for ${enq.service_required}.`
+                      `Hello ${enq.full_name}, this is Harish K from H SQUARE regarding your inquiry (${enq.lead_id || `#${enq.id}`}) for ${enq.service_required}.`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -348,7 +348,7 @@ export const EnquiriesTab: React.FC = () => {
                   </a>
 
                   <a
-                    href={`mailto:${enq.email}?subject=${encodeURIComponent(`PIVO TECH Project Inquiry - ${enq.service_required} (${enq.lead_id || `#${enq.id}`})`)}`}
+                    href={`mailto:${enq.email}?subject=${encodeURIComponent(`H SQUARE Project Inquiry - ${enq.service_required} (${enq.lead_id || `#${enq.id}`})`)}`}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#101B33] text-white hover:bg-[#1C2C4E] font-semibold"
                   >
                     <Mail className="w-3.5 h-3.5 text-[#C6A15B]" />

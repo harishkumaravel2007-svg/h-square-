@@ -165,8 +165,14 @@ export const Reviews: React.FC = () => {
               Client Showcase &amp; Reviews
             </h1>
             <p className="text-slate-300 text-base sm:text-lg mt-4 leading-relaxed font-normal">
-              Explore real feedback, client projects, and verified digital solutions delivered by PIVO TECH. Genuine testimonials with live website verification.
+              Explore real feedback, client projects, and verified digital solutions delivered by H SQUARE. Genuine testimonials with live website verification.
             </p>
+            {stats && stats.total > 0 && (
+              <div className="mt-5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 text-xs font-semibold text-[#E5C378] border border-[#C6A15B]/40">
+                <ShieldCheck className="w-4 h-4 text-[#C6A15B]" />
+                <span>Trusted Client Reviews: {stats.total}{stats.total >= 10 ? '+' : ''}</span>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -181,7 +187,7 @@ export const Reviews: React.FC = () => {
           <div className="text-sm">
             <h3 className="font-bold text-[#101B33] mb-1">Authenticity &amp; Transparent Moderation Guarantee</h3>
             <p className="text-slate-600 leading-relaxed">
-              PIVO TECH adheres to strict standards of transparency: no fabricated testimonials, no fake metrics, and no simulated ratings. All submitted client reviews undergo thorough moderation before appearing publicly. When provided, client websites are verified and linked directly for full authenticity.
+              H SQUARE adheres to strict standards of transparency: no fabricated testimonials, no fake metrics, and no simulated ratings. All submitted client reviews undergo thorough moderation before appearing publicly. When provided, client websites are verified and linked directly for full authenticity.
             </p>
           </div>
         </div>
@@ -202,7 +208,7 @@ export const Reviews: React.FC = () => {
               </div>
               <p className="text-sm font-semibold text-slate-700">
                 {stats && stats.total > 0
-                  ? `Based on ${stats.total} verified ${stats.total === 1 ? 'client engagement' : 'client engagements'}`
+                  ? `Trusted Client Reviews: ${stats.total}${stats.total >= 10 ? '+' : ''} (${stats.total === 1 ? 'verified review' : 'verified reviews'})`
                   : 'Verified Review Moderation Active'}
               </p>
               <p className="text-xs text-slate-400 mt-1">
@@ -250,7 +256,7 @@ export const Reviews: React.FC = () => {
                   Verified Client Showcase
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Showing {reviews.length} approved public {reviews.length === 1 ? 'testimonial' : 'testimonials'}
+                  Showing {reviews.length} approved public {reviews.length === 1 ? 'review' : 'reviews'} &bull; Trusted Client Reviews: {stats?.total || reviews.length}
                 </p>
               </div>
             </div>
@@ -324,16 +330,16 @@ export const Reviews: React.FC = () => {
                           </blockquote>
                         </div>
 
-                        {/* Official Founder Response from Harish K, Founder & Managing Director */}
+                        {/* Official Response from H SQUARE */}
                         {rev.founder_response && (
                           <div className="mt-5 p-4 sm:p-5 rounded-xl bg-gradient-to-br from-[#101B33]/5 to-slate-50 border border-[#101B33]/15">
                             <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-slate-200/60">
                               <div className="flex items-center gap-2">
                                 <div className="w-6 h-6 rounded-full bg-[#101B33] text-[#C6A15B] flex items-center justify-center font-bold text-[10px]">
-                                  HK
+                                  H²
                                 </div>
                                 <span className="text-xs font-bold text-[#101B33]">
-                                  Official Response from Harish K &bull; Founder &amp; Managing Director
+                                  Official Response from H SQUARE
                                 </span>
                               </div>
                               {rev.founder_responded_at && (
@@ -386,10 +392,10 @@ export const Reviews: React.FC = () => {
               <div className="bg-white rounded-2xl p-12 border border-slate-200 text-center">
                 <MessageSquare className="w-12 h-12 text-[#101B33] mx-auto mb-3 opacity-80" />
                 <h4 className="text-base font-bold text-[#101B33] mb-1">
-                  Be the First to Review PIVO TECH
+                  Be the First to Review H SQUARE
                 </h4>
                 <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-                  Have you partnered with Harish K or engaged PIVO TECH for your website or digital transformation? Submit your verified review using the form.
+                  Have you partnered with H SQUARE for your website, web application, or digital transformation? Submit your verified review using the form.
                 </p>
               </div>
             )}
@@ -405,7 +411,7 @@ export const Reviews: React.FC = () => {
                 Submit Your Client Review
               </h3>
               <p className="text-xs text-slate-500 mb-6 leading-relaxed">
-                All submissions enter pending status and are verified by PIVO TECH administration before publication.
+                All submissions enter pending status and are verified by H SQUARE administration before publication.
               </p>
 
               {successMessage && (
@@ -550,7 +556,7 @@ export const Reviews: React.FC = () => {
                     rows={4}
                     value={reviewText}
                     onChange={(e) => setReviewText(e.target.value)}
-                    placeholder="Describe the solution PIVO TECH built for you, the communication quality, timeline adherence, and results achieved..."
+                    placeholder="Describe the solution H SQUARE built for you, the communication quality, timeline adherence, and results achieved..."
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#C6A15B] focus:ring-1 focus:ring-[#C6A15B]"
                   />
                   <span className="text-[10px] text-slate-400">

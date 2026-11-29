@@ -88,7 +88,7 @@ export const Contact: React.FC = () => {
 
       setSuccessMessage(
         res.lead_id
-          ? `${res.message} Your official Lead Reference ID is ${res.lead_id}. Founder Harish K will review your submission shortly.`
+          ? `${res.message} Your official Lead Reference ID is ${res.lead_id}. The H SQUARE team will review your submission shortly.`
           : res.message
       );
       setFullName('');
@@ -115,10 +115,10 @@ export const Contact: React.FC = () => {
               Direct Engagement
             </span>
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mt-2 text-white">
-              Connect with PIVO TECH
+              Connect with H SQUARE
             </h1>
             <p className="text-slate-300 text-base sm:text-lg mt-4 leading-relaxed font-normal">
-              Have an upcoming project, website rebuild, or automation requirement? Speak directly with Founder Harish K for transparent scoping and rapid execution.
+              Have an upcoming project, website rebuild, or automation requirement? Speak directly with the H SQUARE team for transparent scoping and rapid execution.
             </p>
           </div>
         </div>
@@ -134,7 +134,7 @@ export const Contact: React.FC = () => {
                 Official Contact Directory
               </span>
               <h2 className="text-2xl font-extrabold text-[#101B33]">
-                PIVO TECH
+                H SQUARE
               </h2>
               <p className="text-slate-600 text-sm leading-relaxed">
                 We are headquartered in Theni, Tamil Nadu, collaborating with founders, business owners, and engineering leaders worldwide.
@@ -185,7 +185,7 @@ export const Contact: React.FC = () => {
               {/* Action Buttons */}
               <div className="pt-4 flex flex-col gap-3">
                 <a
-                  href="https://wa.me/919944245043?text=Hi%20Harish%2C%20I%20would%20like%20to%20discuss%20a%20project%20with%20PIVO%20TECH"
+                  href="https://wa.me/919944245043?text=Hello%20H%20SQUARE%2C%20I%20would%20like%20to%20discuss%20a%20project%20with%20your%20team."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm"
@@ -240,7 +240,7 @@ export const Contact: React.FC = () => {
               </div>
               <div className="w-full h-64 rounded-2xl overflow-hidden border border-slate-200">
                 <iframe
-                  title="PIVO TECH Theni Location Map"
+                  title="H SQUARE Theni Location Map"
                   src="https://maps.google.com/maps?q=Theni,%20Tamil%20Nadu,%20India&t=&z=13&ie=UTF8&iwloc=&output=embed"
                   className="w-full h-full border-0"
                   loading="lazy"
@@ -260,7 +260,7 @@ export const Contact: React.FC = () => {
                 Send Us a Project Enquiry
               </h2>
               <p className="text-slate-600 text-sm mb-8 leading-relaxed">
-                Provide preliminary details regarding your objectives. All enquiries are recorded securely in our database and personally reviewed by Founder Harish K.
+                Provide preliminary details regarding your objectives. All enquiries are recorded securely in our database and personally reviewed by the H SQUARE team.
               </p>
 
               {successMessage && (

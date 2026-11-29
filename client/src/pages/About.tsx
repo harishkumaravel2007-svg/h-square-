@@ -39,13 +39,13 @@ export const About: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <span className="text-xs uppercase font-bold tracking-widest text-[#C6A15B]">
-              About PIVO TECH
+              About H SQUARE
             </span>
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mt-2 text-white">
               Engineering Practical Digital Leverage for Modern Businesses.
             </h1>
             <p className="text-slate-300 text-base sm:text-lg mt-4 leading-relaxed font-normal">
-              Founded by Harish K in Theni, Tamil Nadu, PIVO TECH is built on the belief that cutting-edge technology should be accessible, robust, and directly tied to business growth.
+              Headquartered in Theni, Tamil Nadu, H SQUARE is built on the belief that cutting-edge technology should be accessible, robust, and directly tied to business growth.
             </p>
           </div>
         </div>
@@ -63,7 +63,7 @@ export const About: React.FC = () => {
             </h2>
             <div className="space-y-4 text-slate-600 leading-relaxed text-base">
               <p>
-                {company?.about_intro || "PIVO TECH is a technology-focused digital solutions business founded by Harish K in Theni, Tamil Nadu, India. We focus on helping startups, entrepreneurs and businesses build their digital presence, improve customer engagement and simplify operations using modern technology."}
+                {company?.about_intro || "H SQUARE is a technology-focused digital solutions agency based in Theni, Tamil Nadu, India. We focus on helping startups, entrepreneurs and businesses build their digital presence, improve customer engagement and simplify operations using modern technology."}
               </p>
               <p>
                 We do not believe in complicated jargon or superficial templates. Every solution we deliver — whether a corporate web application, high-converting marketing framework, or intelligent AI workflow — is designed from first principles to solve real operational bottlenecks and maximize client revenue.
@@ -75,10 +75,10 @@ export const About: React.FC = () => {
 
             <div className="pt-4 flex flex-wrap gap-4">
               <Link
-                to="/founder"
+                to="/reviews"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#101B33] text-white hover:bg-[#1C2C4E] transition-colors"
               >
-                <span>Meet Founder Harish K</span>
+                <span>Read Client Reviews</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
@@ -99,15 +99,15 @@ export const About: React.FC = () => {
               <div className="space-y-4 text-sm">
                 <div>
                   <span className="block text-xs uppercase text-slate-400 font-semibold">Business Name</span>
-                  <span className="font-bold text-[#101B33] text-base">PIVO TECH</span>
+                  <span className="font-bold text-[#101B33] text-base">H SQUARE</span>
                 </div>
                 <div>
                   <span className="block text-xs uppercase text-slate-400 font-semibold">Tagline</span>
                   <span className="font-medium text-[#C6A15B]">Build. Grow. Automate.</span>
                 </div>
                 <div>
-                  <span className="block text-xs uppercase text-slate-400 font-semibold">Founder &amp; Managing Director</span>
-                  <span className="font-semibold text-slate-800">Harish K</span>
+                  <span className="block text-xs uppercase text-slate-400 font-semibold">Specialization</span>
+                  <span className="font-semibold text-slate-800">Custom Web, AI &amp; Automation Systems</span>
                 </div>
                 <div>
                   <span className="block text-xs uppercase text-slate-400 font-semibold">Location</span>
@@ -219,10 +219,10 @@ export const About: React.FC = () => {
       <section className="py-16 bg-[#101B33] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h3 className="text-2xl sm:text-3xl font-extrabold mb-3">
-            Want to discuss how PIVO TECH can partner with you?
+            Want to discuss how H SQUARE can partner with you?
           </h3>
           <p className="text-slate-400 text-sm max-w-xl mx-auto mb-8">
-            Connect directly with founder Harish K to evaluate your digital roadmap.
+            Connect directly with our team to evaluate your digital roadmap.
           </p>
           <Link
             to="/contact"

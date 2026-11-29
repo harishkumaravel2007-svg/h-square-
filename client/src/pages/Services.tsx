@@ -158,7 +158,7 @@ export const Services: React.FC = () => {
       preferred_contact: 'whatsapp',
       service_required: service.title,
       project_budget: '₹50,000 – ₹1,00,000',
-      message: `Hello PIVO TECH, I would like to get "${service.title}" for my business.`
+      message: `Hello H SQUARE, I would like to get "${service.title}" for my business.`
     });
     setEnquirySuccessMsg(null);
     setEnquiryErrorMsg(null);
@@ -188,7 +188,7 @@ export const Services: React.FC = () => {
         captcha_expected: captchaNum1 + captchaNum2
       });
 
-      setEnquirySuccessMsg(`Thank you! Your project enquiry #${res.enquiryId} has been registered successfully. Founder Harish K will review your requirements and reach out within 4 business hours.`);
+      setEnquirySuccessMsg(`Thank you! Your project enquiry #${res.enquiryId} has been registered successfully. The H SQUARE team will review your requirements and reach out within 4 business hours.`);
     } catch (err: any) {
       setEnquiryErrorMsg(err.message || 'Failed to submit enquiry. Please try again or message via WhatsApp.');
     } finally {
@@ -289,7 +289,7 @@ export const Services: React.FC = () => {
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-[#C6A15B]/30 text-xs font-semibold text-[#E5C378] mb-5">
               <Sparkles className="w-3.5 h-3.5 text-[#C6A15B]" />
-              <span>Full-Stack Digital Agency Solutions &bull; PIVO TECH</span>
+              <span>Full-Stack Digital Agency Solutions &bull; H SQUARE</span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
@@ -439,7 +439,7 @@ export const Services: React.FC = () => {
                       </button>
 
                       <a
-                        href={`https://wa.me/919944245043?text=${encodeURIComponent(`Hello Harish K, I am interested in PIVO TECH's "${service.title}". Please share consultation details.`)}`}
+                        href={`https://wa.me/919944245043?text=${encodeURIComponent(`Hello H SQUARE, I am interested in H SQUARE's "${service.title}". Please share consultation details.`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-all ml-auto"
@@ -547,7 +547,7 @@ export const Services: React.FC = () => {
             Engineered Delivery Methodology
           </span>
           <h2 className="text-2xl sm:text-4xl font-extrabold text-[#101B33] mt-2">
-            The PIVO TECH Automation &amp; Development Workflow
+            The H SQUARE Automation &amp; Development Workflow
           </h2>
           <p className="text-slate-600 text-sm sm:text-base mt-3 leading-relaxed">
             Every business solution, web system, and AI agent we build follows an end-to-end, resilient 7-stage architectural pipeline designed for zero data loss, low latency, and deterministic outcomes.
@@ -590,7 +590,7 @@ export const Services: React.FC = () => {
             <p className="text-xs sm:text-sm text-slate-300">We audit your current bottlenecks and build end-to-end automations that save hours daily.</p>
           </div>
           <a
-            href="https://wa.me/919944245043?text=Hi%20Harish%2C%20I%20want%20to%20discuss%20an%20automated%20workflow%20pipeline%20for%20my%20business."
+            href="https://wa.me/919944245043?text=Hello%20H%20SQUARE%2C%20I%20want%20to%20discuss%20an%20automated%20workflow%20pipeline%20for%20my%20business."
             target="_blank"
             rel="noopener noreferrer"
             className="px-5 py-2.5 rounded-xl bg-[#C6A15B] text-[#101B33] hover:bg-[#D4AF37] font-bold text-xs shrink-0 transition-all shadow-md"
@@ -610,7 +610,7 @@ export const Services: React.FC = () => {
             Frequently Asked Questions
           </h2>
           <p className="text-slate-600 text-sm mt-2">
-            Everything you need to know about partnering with PIVO TECH.
+            Everything you need to know about partnering with H SQUARE.
           </p>
         </div>
 
@@ -618,23 +618,23 @@ export const Services: React.FC = () => {
           {[
             {
               q: 'How do we get started with a project?',
-              a: 'You can submit your project requirements using any of our service enquiry forms or reach out directly via WhatsApp (+91 99442 45043). Founder Harish K conducts an initial technical scoping review within 4 business hours and provides a clear timeline and milestone proposal.'
+              a: 'You can submit your project requirements using any of our service enquiry forms or reach out directly via WhatsApp (+91 99442 45043). The H SQUARE team conducts an initial technical scoping review within 4 business hours and provides a clear timeline and milestone proposal.'
             },
             {
               q: 'Do you work with international clients outside India?',
-              a: 'Yes. PIVO TECH operates globally. We partner with clients across India (Chennai, Bangalore, Mumbai, etc.) as well as international businesses across North America, Europe, UAE, and Southeast Asia. We communicate effectively through WhatsApp, Google Meet, and email.'
+              a: 'Yes. H SQUARE operates globally. We partner with clients across India (Chennai, Bangalore, Mumbai, etc.) as well as international businesses across North America, Europe, UAE, and Southeast Asia. We communicate effectively through WhatsApp, Google Meet, and email.'
             },
             {
               q: 'What are the typical project delivery timelines?',
               a: 'High-converting business websites and landing page systems are delivered within 1 to 3 weeks. Comprehensive e-commerce portals, custom web applications, and multi-channel AI workflow automations typically require 2 to 4 weeks, with live staging previews provided at key milestones.'
             },
             {
-              q: 'Can PIVO TECH integrate with our existing software and tools?',
+              q: 'Can H SQUARE integrate with our existing software and tools?',
               a: 'Yes. We specialize in custom integrations connecting your web platforms to WhatsApp Business API, CRM systems (HubSpot, Zoho, Salesforce), Google Workspace, payment gateways (Razorpay, Stripe), SQLite/Postgres databases, and ERP spreadsheets.'
             },
             {
               q: 'What kind of support and warranty is provided after launch?',
-              a: 'Every completed solution includes a comprehensive post-deployment warranty covering bug fixes, performance tuning, and security updates, with direct architectural oversight from Founder & Managing Director Harish K.'
+              a: 'Every completed solution includes a comprehensive post-deployment warranty covering bug fixes, performance tuning, and security updates, with direct technical oversight from the H SQUARE engineering team.'
             }
           ].map((faq, idx) => (
             <div
@@ -835,23 +835,23 @@ export const Services: React.FC = () => {
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-500 leading-relaxed">
-                  Includes comprehensive requirements analysis, iterative architecture, staging milestone reviews with Founder Harish K, security audits, and guaranteed post-launch warranty.
+                  Includes comprehensive requirements analysis, iterative architecture, staging milestone reviews with the H SQUARE team, security audits, and guaranteed post-launch warranty.
                 </p>
               </div>
 
               <div className="p-4 rounded-xl bg-[#101B33]/5 border border-[#101B33]/15 text-xs">
                 <span className="font-bold text-[#101B33] block mb-1">
-                  Guaranteed PIVO TECH Standards:
+                  Guaranteed H SQUARE Standards:
                 </span>
                 <p className="text-slate-600 leading-relaxed">
-                  Every solution is engineered without basic third-party templates. All client projects receive direct architectural oversight from Founder &amp; CEO Harish K, post-launch warranties, and responsive support.
+                  Every solution is engineered without basic third-party templates. All client projects receive direct architectural oversight from the H SQUARE engineering team, post-launch warranties, and responsive support.
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
               <a
-                href={`https://wa.me/919944245043?text=${encodeURIComponent(`Hello Harish K, I am reviewing the "${detailsModalService.title}" details on PIVO TECH website and have questions.`)}`}
+                href={`https://wa.me/919944245043?text=${encodeURIComponent(`Hello H SQUARE, I am reviewing the "${detailsModalService.title}" details on H SQUARE website and have questions.`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-xs font-bold text-emerald-800 hover:underline flex items-center gap-1.5"
@@ -915,7 +915,7 @@ export const Services: React.FC = () => {
                 </p>
                 <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
                   <a
-                    href={`https://wa.me/919944245043?text=${encodeURIComponent(`Hi Harish, I just submitted an enquiry on your website for "${enquiryModalService.title}".`)}`}
+                    href={`https://wa.me/919944245043?text=${encodeURIComponent(`Hello H SQUARE, I just submitted an enquiry on your website for "${enquiryModalService.title}".`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#101B33] text-white text-xs font-bold shadow-sm hover:bg-[#1C2C4E]"
@@ -1139,7 +1139,7 @@ export const Services: React.FC = () => {
             Ready to Build, Grow, or Automate?
           </h3>
           <p className="text-slate-300 text-sm sm:text-base max-w-xl mx-auto mb-8 leading-relaxed">
-            Schedule an exploratory consultation with Founder Harish K. We evaluate your operational challenges and suggest a clear, practical roadmap.
+            Schedule an exploratory consultation with the H SQUARE team. We evaluate your operational challenges and suggest a clear, practical roadmap.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
@@ -1150,7 +1150,7 @@ export const Services: React.FC = () => {
               <ArrowRight className="w-4 h-4" />
             </Link>
             <a
-              href="https://wa.me/919944245043"
+              href="https://wa.me/919944245043?text=Hello%20H%20SQUARE%2C%20I%20would%20like%20to%20discuss%20a%20digital%20project%20for%20my%20business."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold bg-[#1C2C4E] text-slate-200 hover:text-white transition-colors border border-slate-700/60"

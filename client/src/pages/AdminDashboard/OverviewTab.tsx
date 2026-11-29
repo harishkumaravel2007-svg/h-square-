@@ -81,10 +81,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ setActiveTab }) => {
             Administrative Operations
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1 text-white">
-            PIVO TECH Command Suite
+            H SQUARE Command Suite
           </h1>
           <p className="text-slate-400 text-xs sm:text-sm mt-1">
-            Founder Harish K &bull; Headquarters: Theni, Tamil Nadu, India.
+            H SQUARE &bull; Headquarters: Theni, Tamil Nadu, India.
           </p>
         </div>
 

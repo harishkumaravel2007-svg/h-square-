@@ -9,7 +9,6 @@ import { Footer } from './components/Footer';
 // Public Pages
 import { Home } from './pages/Home';
 import { About } from './pages/About';
-import { Founder } from './pages/Founder';
 import { Services } from './pages/Services';
 import { Portfolio } from './pages/Portfolio';
 import { Reviews } from './pages/Reviews';
@@ -62,14 +61,7 @@ export function App() {
               </PublicLayout>
             }
           />
-          <Route
-            path="/founder"
-            element={
-              <PublicLayout>
-                <Founder />
-              </PublicLayout>
-            }
-          />
+          <Route path="/founder" element={<Navigate to="/about" replace />} />
           <Route
             path="/services"
             element={

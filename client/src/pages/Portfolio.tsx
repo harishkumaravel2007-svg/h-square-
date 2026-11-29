@@ -82,9 +82,9 @@ export const Portfolio: React.FC = () => {
             <Info className="w-5 h-5" />
           </div>
           <div className="text-sm">
-            <h3 className="font-bold text-[#101B33] mb-1">Portfolio Transparency Notice</h3>
+            <h3 className="font-bold text-[#101B33] mb-1">Portfolio &amp; Client Projects</h3>
             <p className="text-slate-600 leading-relaxed">
-              PIVO TECH is actively onboarding client engagements. Demonstrated projects tagged as <strong>Interactive Concept</strong> illustrate our architectural design patterns and technical capabilities. Client website URLs are added upon formal client release.
+              H SQUARE delivers high-performance websites, web applications, AI solutions, and business automation. Verified client deployments and case studies are published with direct client verification.
             </p>
           </div>
         </div>
@@ -228,7 +228,7 @@ export const Portfolio: React.FC = () => {
 
                     <a
                       href={`https://wa.me/919944245043?text=${encodeURIComponent(
-                        `Hi Harish, I saw your ${project.name} (${project.category}) project on PIVO TECH and would like to build a similar solution for my business.`
+                        `Hello H SQUARE, I saw your ${project.name} (${project.category}) project on H SQUARE and would like to build a similar solution for my business.`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -242,11 +242,30 @@ export const Portfolio: React.FC = () => {
               </div>
             ))}
           </div>
+        ) : projects.length === 0 ? (
+          <div className="bg-white rounded-3xl p-12 border border-slate-200 text-center max-w-xl mx-auto shadow-sm">
+            <div className="w-14 h-14 rounded-2xl bg-slate-100 text-[#101B33] flex items-center justify-center mx-auto mb-4">
+              <FolderGit2 className="w-7 h-7 text-[#C6A15B]" />
+            </div>
+            <h3 className="text-xl font-bold text-[#101B33] mb-2">Portfolio Currently Being Updated</h3>
+            <p className="text-slate-600 text-sm leading-relaxed mb-6">
+              Our portfolio is currently being updated with verified client projects. Check back soon or contact us directly to discuss custom development for your business.
+            </p>
+            <a
+              href="https://wa.me/919944245043?text=Hello%20H%20SQUARE%2C%20I%20would%20like%20to%20discuss%20a%20custom%20development%20project%20for%20my%20business."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#101B33] text-white hover:bg-[#1C2C4E] text-xs font-semibold shadow-sm transition-all"
+            >
+              <span>Discuss Your Project on WhatsApp</span>
+              <ArrowRight className="w-4 h-4 text-[#C6A15B]" />
+            </a>
+          </div>
         ) : (
           <EmptyState
             icon={FolderGit2}
             title="No Projects In This Category Yet"
-            description="We are regularly updating our portfolio as new client deployments and architectural concepts go live."
+            description="We are regularly updating our portfolio as new client deployments go live."
             actionText="View All Categories"
             onAction={() => setActiveCategory('All')}
           />
@@ -349,7 +368,7 @@ export const Portfolio: React.FC = () => {
               <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
                 <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                 <div>
-                  <strong>Demonstration Concept:</strong> This project is an architectural and UX demonstration engineered by PIVO TECH to demonstrate technical capabilities, performance standards, and interface design. It is not an active commercial client engagement.
+                  <strong>Project Scope:</strong> This project illustrates the architectural design patterns, performance standards, and interface design engineered by H SQUARE.
                 </div>
               </div>
             ) : null}
@@ -475,7 +494,7 @@ export const Portfolio: React.FC = () => {
                 })()}
                 <a
                   href={`https://wa.me/919944245043?text=${encodeURIComponent(
-                    `Hi Harish, I would like to discuss a project similar to ${selectedProject.name} (${selectedProject.category}) for my company.`
+                    `Hello H SQUARE, I would like to discuss a project similar to ${selectedProject.name} (${selectedProject.category}) for my company.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

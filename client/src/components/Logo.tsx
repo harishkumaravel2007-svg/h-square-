@@ -24,7 +24,7 @@ export const Logo: React.FC<LogoProps> = ({
 
   return (
     <Link to="/" className={`inline-flex items-center gap-3 group focus:outline-none ${className}`}>
-      {/* Precision Geometric P Emblem */}
+      {/* Precision Geometric H Emblem */}
       <div className={`relative flex items-center justify-center shrink-0 ${
         size === 'sm' ? 'w-8 h-8 rounded-lg' : size === 'lg' ? 'w-12 h-12 rounded-xl' : 'w-10 h-10 rounded-xl'
       } bg-[#101B33] border border-[#C6A15B]/30 shadow-subtle group-hover:border-[#C6A15B] transition-colors`}>
@@ -35,23 +35,20 @@ export const Logo: React.FC<LogoProps> = ({
           className="w-full h-full p-1.5"
         >
           <defs>
-            <linearGradient id="logoGoldG" x1="0%" y1="0%" x2="100%" y2="100%">
+            <linearGradient id="logoGoldH" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#E5C378" />
               <stop offset="50%" stopColor="#C6A15B" />
               <stop offset="100%" stopColor="#9E7D3B" />
             </linearGradient>
           </defs>
-          {/* Stem */}
-          <rect x="12" y="10" width="5.5" height="28" rx="2.5" fill="#FFFFFF" />
-          {/* Geometric Loop */}
-          <path
-            d="M17.5 10H27C31.9706 10 36 14.0294 36 19C36 23.9706 31.9706 28 27 28H17.5V22.5H26.5C28.433 22.5 30 20.933 30 19C30 17.067 28.433 15.5 26.5 15.5H17.5V10Z"
-            fill="url(#logoGoldG)"
-          />
-          {/* Tech Automation Core Dot */}
-          <circle cx="23.5" cy="19" r="2.2" fill="#FFFFFF" />
-          {/* Subtle Accent Wedge */}
-          <path d="M12 30L17.5 36V30H12Z" fill="url(#logoGoldG)" opacity="0.95" />
+          {/* Left Vertical Pillar */}
+          <rect x="11" y="10" width="6" height="28" rx="2" fill="#FFFFFF" />
+          {/* Right Vertical Pillar */}
+          <rect x="31" y="10" width="6" height="28" rx="2" fill="#FFFFFF" />
+          {/* Geometric Horizontal Bridge */}
+          <rect x="14" y="21" width="20" height="6" rx="1.5" fill="url(#logoGoldH)" />
+          {/* Core Geometric Square Accent */}
+          <rect x="21" y="13" width="6" height="6" rx="1" fill="url(#logoGoldH)" />
         </svg>
       </div>
 
@@ -61,10 +58,10 @@ export const Logo: React.FC<LogoProps> = ({
             <span className={`font-extrabold ${size === 'sm' ? 'text-lg' : size === 'lg' ? 'text-2xl' : 'text-xl'} ${
               isLight ? 'text-[#101B33]' : 'text-white'
             } tracking-wider`}>
-              PIVO
+              H
             </span>
-            <span className={`ml-1 font-bold ${size === 'sm' ? 'text-lg' : size === 'lg' ? 'text-2xl' : 'text-xl'} text-[#C6A15B] tracking-wider`}>
-              TECH
+            <span className={`ml-1.5 font-bold ${size === 'sm' ? 'text-lg' : size === 'lg' ? 'text-2xl' : 'text-xl'} text-[#C6A15B] tracking-wider`}>
+              SQUARE
             </span>
           </div>
           <span className={`text-[9px] font-semibold tracking-[0.22em] uppercase mt-0.5 ${

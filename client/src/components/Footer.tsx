@@ -20,7 +20,7 @@ export const Footer: React.FC = () => {
                 Ready to Build, Grow, or Automate your business?
               </h3>
               <p className="text-slate-400 text-sm mt-1 max-w-xl">
-                Partner with PIVO TECH for high-performance websites, AI assistants, and intelligent operations.
+                Partner with H SQUARE for high-performance websites, AI assistants, and intelligent operations.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -32,7 +32,7 @@ export const Footer: React.FC = () => {
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
               <a
-                href="https://wa.me/919944245043?text=Hi%20Harish%2C%20I%20would%20like%20to%20discuss%20a%20project%20with%20PIVO%20TECH"
+                href="https://wa.me/919944245043?text=Hello%20H%20SQUARE%2C%20I%20would%20like%20to%20discuss%20a%20project%20with%20your%20team."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-semibold bg-[#1C2C4E] text-slate-200 hover:text-white hover:bg-[#253966] transition-colors border border-slate-700/60"
@@ -51,7 +51,7 @@ export const Footer: React.FC = () => {
           <div className="lg:col-span-2 space-y-4">
             <Logo variant="dark" size="md" />
             <p className="text-slate-400 text-sm leading-relaxed max-w-sm mt-3">
-              PIVO TECH is a premier digital technology and IT solutions agency founded by Harish K in Theni, Tamil Nadu, India. Delivering practical, scalable digital solutions for startups and enterprises across India and international markets.
+              H SQUARE is a premier digital technology and IT solutions agency based in Theni, Tamil Nadu, India. Delivering practical, scalable digital solutions for startups and enterprises across India and international markets.
             </p>
             
             <div className="pt-2 flex items-center gap-3">
@@ -60,7 +60,7 @@ export const Footer: React.FC = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-9 h-9 rounded-lg bg-[#182644] border border-slate-700/60 flex items-center justify-center text-slate-300 hover:text-[#C6A15B] hover:border-[#C6A15B]/50 transition-colors"
-                aria-label="Harish K LinkedIn Profile"
+                aria-label="LinkedIn Profile"
               >
                 <Linkedin className="w-4 h-4" />
               </a>
@@ -69,7 +69,7 @@ export const Footer: React.FC = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-9 h-9 rounded-lg bg-[#182644] border border-slate-700/60 flex items-center justify-center text-slate-300 hover:text-[#C6A15B] hover:border-[#C6A15B]/50 transition-colors"
-                aria-label="PIVO TECH Instagram"
+                aria-label="H SQUARE Instagram"
               >
                 <Instagram className="w-4 h-4" />
               </a>
@@ -87,9 +87,6 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link to="/about" className="hover:text-white transition-colors">About Us</Link>
-              </li>
-              <li>
-                <Link to="/founder" className="hover:text-white transition-colors">Founder Profile</Link>
               </li>
               <li>
                 <Link to="/portfolio" className="hover:text-white transition-colors">Portfolio &amp; Projects</Link>
@@ -156,7 +153,7 @@ export const Footer: React.FC = () => {
         {/* Bottom Copyright & Admin Gateway */}
         <div className="mt-14 pt-8 border-t border-[#1A2A4C] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <p>
-            &copy; {currentYear} <strong className="text-slate-200">PIVO TECH</strong>. All rights reserved. Founded by Harish K.
+            &copy; {currentYear} <strong className="text-slate-200">H SQUARE</strong>. All rights reserved.
           </p>
 
           <div className="flex items-center gap-6">

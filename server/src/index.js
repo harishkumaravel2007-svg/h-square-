@@ -91,8 +91,8 @@ app.get('/api/health', (req, res) => {
   const isHealthy = dbStatus === 'connected';
   res.status(isHealthy ? 200 : 503).json({
     status: isHealthy ? 'healthy' : 'degraded',
-    service: 'PIVO TECH API',
-    business: 'PIVO TECH',
+    service: 'H SQUARE API',
+    business: 'H SQUARE',
     tagline: 'Build. Grow. Automate.',
     database: dbStatus,
     uptime_seconds: Math.floor(process.uptime()),
@@ -120,7 +120,7 @@ app.use((err, req, res, next) => {
 
 const server = app.listen(PORT, () => {
   console.log(`===============================================`);
-  console.log(`  PIVO TECH Server running on port ${PORT}`);
+  console.log(`  H SQUARE Server running on port ${PORT}`);
   console.log(`  Tagline: Build. Grow. Automate.`);
   console.log(`  Location: Theni, Tamil Nadu, India.`);
   console.log(`  API Base: http://localhost:${PORT}/api`);

@@ -3,7 +3,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import {
   LayoutDashboard,
   Building2,
-  User,
   Layers,
   Code2,
   FolderGit2,
@@ -19,7 +18,6 @@ import { useAuth } from '../../context/AuthContext';
 import { Logo } from '../../components/Logo';
 import { OverviewTab } from './OverviewTab';
 import { CompanyInfoTab } from './CompanyInfoTab';
-import { FounderTab } from './FounderTab';
 import { ServicesTab } from './ServicesTab';
 import { ProjectsTab } from './ProjectsTab';
 import { ReviewsTab } from './ReviewsTab';
@@ -29,7 +27,6 @@ import { SettingsTab } from './SettingsTab';
 export type AdminTab =
   | 'overview'
   | 'company'
-  | 'founder'
   | 'services'
   | 'projects'
   | 'reviews'
@@ -50,7 +47,7 @@ export const DashboardLayout: React.FC = () => {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#F7F8FA]">
-        <div className="text-sm font-semibold text-[#101B33]">Loading PIVO TECH Admin Suite...</div>
+        <div className="text-sm font-semibold text-[#101B33]">Loading H SQUARE Admin Suite...</div>
       </div>
     );
   }
@@ -65,7 +62,6 @@ export const DashboardLayout: React.FC = () => {
     { id: 'reviews', label: 'Review Moderation', icon: MessageSquare },
     { id: 'projects', label: 'Portfolio Projects', icon: FolderGit2 },
     { id: 'services', label: 'Services', icon: Layers },
-    { id: 'founder', label: 'Founder Profile', icon: User },
     { id: 'company', label: 'Company Info', icon: Building2 },
     { id: 'settings', label: 'Website Settings', icon: Settings },
   ];
@@ -141,7 +137,6 @@ export const DashboardLayout: React.FC = () => {
           {activeTab === 'reviews' && <ReviewsTab />}
           {activeTab === 'projects' && <ProjectsTab />}
           {activeTab === 'services' && <ServicesTab />}
-          {activeTab === 'founder' && <FounderTab />}
           {activeTab === 'company' && <CompanyInfoTab />}
           {activeTab === 'settings' && <SettingsTab />}
         </div>

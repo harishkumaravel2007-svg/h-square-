@@ -94,7 +94,7 @@ router.get('/', (req, res) => {
 });
 
 // Public: Submit a client review (Enters pending status awaiting moderation)
-router.post('/submit', rateLimiter(60000, 10), (req, res) => {
+const handleReviewSubmission = (req, res) => {
   const {
     reviewer_name,
     business_name,
@@ -154,7 +154,7 @@ router.post('/submit', rateLimiter(60000, 10), (req, res) => {
 
   const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
   const now = new Date().toISOString();
-  const reviewId = `PIVO-REV-${Date.now().toString().slice(-6)}`;
+  const reviewId = `H-REV-${Date.now().toString().slice(-6)}`;
 
   // Spam & duplicate prevention
   const existingDuplicate = db.prepare(`
@@ -214,12 +214,15 @@ router.post('/submit', rateLimiter(60000, 10), (req, res) => {
 
   res.status(201).json({
     success: true,
-    message: 'Thank you for your review! It has been received and entered pending moderation. Once verified by the PIVO TECH team, it will appear publicly.',
+    message: 'Thank you for your review! It has been received and entered pending moderation. Once verified by the H SQUARE team, it will appear publicly.',
     review_id: reviewId,
     reviewId,
     id: result.lastInsertRowid
   });
-});
+};
+
+router.post('/submit', rateLimiter(60000, 10), handleReviewSubmission);
+router.post('/', rateLimiter(60000, 10), handleReviewSubmission);
 
 // Admin: Get all reviews with moderation summary, project linking info, search and filter
 router.get('/admin/all', requireAdmin, (req, res) => {

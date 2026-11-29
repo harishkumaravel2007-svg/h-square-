@@ -213,19 +213,26 @@ export function initDatabase() {
 
   // Backfill existing reviews & projects relationships
   db.exec(`
-    UPDATE reviews SET review_id = 'PIVO-REV-' || id WHERE review_id IS NULL;
+    UPDATE reviews SET review_id = 'H-REV-' || id WHERE review_id IS NULL;
     UPDATE projects SET status = 'published' WHERE status IS NULL;
     UPDATE projects SET is_published = 1 WHERE is_published IS NULL;
     UPDATE projects SET updated_at = created_at WHERE updated_at IS NULL;
-    UPDATE projects SET client_name = 'Sri Balaji Stationery' WHERE slug = 'sri-balaji-stationery' AND (client_name IS NULL OR client_name = '');
-    UPDATE projects SET features_json = '["Digital Retail Catalogue","Direct WhatsApp Orders","Store Navigation & Map","Mobile-Optimized Fast UI"]' WHERE slug = 'sri-balaji-stationery' AND (features_json IS NULL OR features_json = '[]');
-    UPDATE reviews SET project_id = (SELECT id FROM projects WHERE slug = 'sri-balaji-stationery' LIMIT 1) WHERE (business_name LIKE '%Sri Balaji%' OR reviewer_name LIKE '%Balaji%') AND project_id IS NULL;
-    UPDATE projects SET live_url = NULL WHERE is_demo_concept = 1 AND (live_url LIKE '%pivotech.in%' OR live_url = '');
-    UPDATE projects SET live_url = 'https://sri-balaji-stationery.com' WHERE slug = 'sri-balaji-stationery';
-    UPDATE projects SET category = 'E-commerce Websites' WHERE category = 'E-commerce';
-    UPDATE founder_info SET designation = 'Founder & Managing Director', linkedin = 'https://www.linkedin.com/in/harish-k-303480401/' WHERE designation = 'Founder & CEO' OR linkedin LIKE '%303480301%' OR designation LIKE '%CEO%';
-    UPDATE company_info SET linkedin = 'https://www.linkedin.com/in/harish-k-303480401/' WHERE linkedin LIKE '%303480301%';
+    UPDATE company_info SET business_name = 'H SQUARE' WHERE business_name LIKE '%PIVO%';
+    UPDATE company_info SET about_intro = 'H SQUARE is a technology-focused digital solutions agency based in Theni, Tamil Nadu, India. We focus on helping startups, entrepreneurs and businesses build their digital presence, improve customer engagement and simplify operations using modern technology.' WHERE about_intro LIKE '%PIVO TECH%';
+    UPDATE reviews SET review_text = REPLACE(review_text, 'PIVO TECH', 'H SQUARE') WHERE review_text LIKE '%PIVO TECH%';
+    UPDATE reviews SET project_id = NULL WHERE project_id IS NOT NULL;
+    DELETE FROM projects WHERE slug IN (
+      'nexus-corporate-portal',
+      'aura-commerce-platform',
+      'omniassist-intelligent-agent',
+      'vanguard-ai-concierge',
+      'sri-balaji-stationery',
+      'pulseops-portal',
+      'apex-flow-automator'
+    ) OR is_demo_concept = 1;
     UPDATE settings SET value = 'https://www.linkedin.com/in/harish-k-303480401/' WHERE key = 'linkedin_url';
+    UPDATE settings SET value = 'H SQUARE | Build. Grow. Automate. | Digital Agency & IT Solutions' WHERE key = 'site_title';
+    UPDATE settings SET value = 'H SQUARE is a premier digital technology & IT solutions agency based in Theni, Tamil Nadu. We specialize in high-performance websites, web applications, AI solutions, and business workflow automation.' WHERE key = 'meta_description';
   `);
 
   // Admin users table exists. No default or hardcoded credentials are seeded.
@@ -458,159 +465,8 @@ export function initDatabase() {
     }
   }
 
-  // Seed sample concepts for portfolio with clear demonstration indicator (as requested: "Initially display a clean empty portfolio state or clearly marked sample previews. Never pretend demo projects are real client work.")
-  const projectsCheck = db.prepare('SELECT COUNT(*) as count FROM projects').get();
-  if (projectsCheck.count === 0) {
-    const now = new Date().toISOString();
-    const demoProjects = [
-      {
-        name: 'Nexus Corporate Portal',
-        slug: 'nexus-corporate-portal',
-        category: 'Business Websites',
-        tagline: 'High-conversion corporate web application with dynamic CMS and analytics.',
-        description: 'An architectural demonstration of an enterprise-grade digital portal featuring clean typography, structured lead-generation funnels, and sub-second load times.',
-        case_study: 'Built to demonstrate high-performance client capture mechanisms. Features server-side rendered speed, dynamic service showcases, and automated enquiry capture.',
-        technologies_json: JSON.stringify(['React', 'TypeScript', 'Tailwind CSS', 'Node.js', 'SQLite']),
-        image_url: '/assets/projects/nexus-portal.svg',
-        screenshots_json: JSON.stringify(['/assets/projects/nexus-portal.svg']),
-        live_url: null,
-        github_url: 'https://github.com/harish-k/nexus-corporate-portal',
-        completion_date: '2025-01',
-        is_featured: 1,
-        is_demo_concept: 1,
-        sort_order: 1
-      },
-      {
-        name: 'Aura Commerce Platform',
-        slug: 'aura-commerce-platform',
-        category: 'E-commerce Websites',
-        tagline: 'Minimalist modern e-commerce storefront with rapid cart experience.',
-        description: 'An architectural demonstration of a streamlined e-commerce experience designed for lifestyle brands, with optimized product galleries and frictionless order flows.',
-        case_study: 'Focused on micro-interactions, responsive image delivery, and optimized checkout UX to maximize transaction completion rates.',
-        technologies_json: JSON.stringify(['React', 'TypeScript', 'Tailwind CSS', 'REST API', 'Node.js']),
-        image_url: '/assets/projects/aura-commerce.svg',
-        screenshots_json: JSON.stringify(['/assets/projects/aura-commerce.svg']),
-        live_url: null,
-        github_url: 'https://github.com/harish-k/aura-commerce',
-        completion_date: '2025-02',
-        is_featured: 1,
-        is_demo_concept: 1,
-        sort_order: 2
-      },
-      {
-        name: 'OmniAssist Intelligent Agent',
-        slug: 'omniassist-intelligent-agent',
-        category: 'AI Solutions',
-        tagline: 'Context-aware customer intelligence and 24/7 automated triage.',
-        description: 'An AI-powered concierge agent utilizing Gemini API for domain-specific customer inquiries, qualification, and automated ticket generation.',
-        case_study: 'Demonstrates zero-latency client qualification with structured JSON outputs and sentiment-aware conversational assistance.',
-        technologies_json: JSON.stringify(['Gemini API', 'Node.js', 'TypeScript', 'Vector Context', 'Fastify']),
-        image_url: '/assets/projects/omniassist-ai.svg',
-        screenshots_json: JSON.stringify(['/assets/projects/omniassist-ai.svg']),
-        live_url: null,
-        github_url: 'https://github.com/harish-k/omniassist-agent',
-        completion_date: '2025-02',
-        is_featured: 1,
-        is_demo_concept: 1,
-        sort_order: 3
-      }
-    ];
-
-    const insertProject = db.prepare(`
-      INSERT INTO projects (name, slug, category, tagline, description, case_study, technologies_json, image_url, screenshots_json, live_url, github_url, completion_date, is_featured, is_demo_concept, sort_order, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-
-    for (const p of demoProjects) {
-      insertProject.run(p.name, p.slug, p.category, p.tagline, p.description, p.case_study, p.technologies_json, p.image_url, p.screenshots_json, p.live_url, p.github_url, p.completion_date, p.is_featured, p.is_demo_concept, p.sort_order, now);
-    }
-  }
-
-  // Ensure Sri Balaji Stationery project showcase exists
-  const balajiProjectCheck = db.prepare("SELECT id FROM projects WHERE slug = 'sri-balaji-stationery'").get();
-  if (!balajiProjectCheck) {
-    db.prepare(`
-      INSERT INTO projects (
-        name, slug, category, tagline, description, case_study, technologies_json,
-        image_url, screenshots_json, live_url, github_url, completion_date, is_featured, is_demo_concept, sort_order, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
-      'Sri Balaji Stationery',
-      'sri-balaji-stationery',
-      'E-commerce Websites',
-      'Modern digital retail catalog and store website for office and stationery supplies.',
-      'A streamlined digital presence and product catalogue built for Sri Balaji Stationery in Sowcarpet, Chennai. Features clean product indexing, direct WhatsApp ordering, and local store navigation.',
-      'Engineered to help a traditional wholesale & retail stationery business expand its digital reach, showcase high-demand office products, and capture enquiries directly via WhatsApp.',
-      JSON.stringify(['React', 'TypeScript', 'Tailwind CSS', 'WhatsApp Integration', 'SEO Optimization']),
-      '/assets/projects/aura-commerce.svg',
-      JSON.stringify(['/assets/projects/aura-commerce.svg']),
-      'https://sri-balaji-stationery.com',
-      'https://github.com/harishkumaravel2007-svg/sri-balaji-stationery',
-      '2025-02',
-      1,
-      0,
-      1,
-      new Date().toISOString()
-    );
-  }
-
-  // Ensure Web Applications category project exists
-  const webAppProjectCheck = db.prepare("SELECT id FROM projects WHERE slug = 'pulseops-portal'").get();
-  if (!webAppProjectCheck) {
-    db.prepare(`
-      INSERT INTO projects (
-        name, slug, category, tagline, description, case_study, technologies_json,
-        image_url, screenshots_json, live_url, github_url, completion_date, is_featured, is_demo_concept, sort_order, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
-      'PulseOps Operations Hub',
-      'pulseops-portal',
-      'Web Applications',
-      'Internal dashboard and analytics platform for real-time team workflow management.',
-      'An enterprise web application architecture built for fast operational metrics, task triage, role-based security, and real-time event monitoring.',
-      'Designed for operations-heavy teams needing custom dashboards, exportable reporting, and low-latency state synchronization without heavy SaaS licensing costs.',
-      JSON.stringify(['React 19', 'TypeScript', 'Tailwind CSS', 'Express', 'SQLite', 'WebSockets']),
-      '/assets/projects/nexus-portal.svg',
-      JSON.stringify(['/assets/projects/nexus-portal.svg']),
-      null,
-      'https://github.com/harish-k/pulseops-portal',
-      '2025-02',
-      1,
-      1,
-      4,
-      new Date().toISOString()
-    );
-  }
-
-  // Ensure Business Automation category project exists
-  const automationProjectCheck = db.prepare("SELECT id FROM projects WHERE slug = 'apex-flow-automator'").get();
-  if (!automationProjectCheck) {
-    db.prepare(`
-      INSERT INTO projects (
-        name, slug, category, tagline, description, case_study, technologies_json,
-        image_url, screenshots_json, live_url, github_url, completion_date, is_featured, is_demo_concept, sort_order, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
-      'Apex Flow Automator',
-      'apex-flow-automator',
-      'Business Automation',
-      'Multi-channel webhook pipeline automating CRM entry, WhatsApp alerts, and PDF invoices.',
-      'An automated workflow engine that monitors incoming customer leads, validates data integrity, triggers instant WhatsApp notifications, and syncs accounting records in seconds.',
-      'Solves manual data re-entry friction between website forms, WhatsApp leads, and billing spreadsheets, cutting lead response times from hours to under 30 seconds.',
-      JSON.stringify(['Node.js', 'Webhooks', 'WhatsApp Business API', 'Cron', 'Automated PDF Engine']),
-      '/assets/projects/omniassist-ai.svg',
-      JSON.stringify(['/assets/projects/omniassist-ai.svg']),
-      null,
-      'https://github.com/harish-k/apex-flow-automator',
-      '2025-02',
-      1,
-      1,
-      5,
-      new Date().toISOString()
-    );
-  }
-
-  // Ensure Sri Balaji Stationery client review exists in reviews
+  // Portfolio projects are managed exclusively via Admin Portal (no sample demo seeding)
+  // Ensure Sri Balaji Stationery client review exists in reviews if empty
   const balajiReviewCheck = db.prepare("SELECT id FROM reviews WHERE business_name LIKE '%Sri Balaji%' OR reviewer_name LIKE '%Balji%' OR reviewer_name LIKE '%Balaji%'").get();
   if (!balajiReviewCheck) {
     const now = new Date().toISOString();
@@ -627,7 +483,7 @@ export function initDatabase() {
       'E-commerce & Retail Store Website',
       'Digital product showcase and online customer ordering workflow.',
       5,
-      'PIVO TECH built our website for Sri Balaji Stationery in Sowcarpet, Chennai. Their communication was clear throughout the project, and they delivered a clean, functional site on time. Highly recommend Harish K and the PIVO TECH team!',
+      'H SQUARE built our website for Sri Balaji Stationery in Sowcarpet, Chennai. Their communication was clear throughout the project, and they delivered a clean, functional site on time. Highly recommend the H SQUARE team!',
       'https://sri-balaji-stationery.com',
       'approved',
       1,
@@ -642,14 +498,14 @@ export function initDatabase() {
 
   // Seed default settings
   const defaultSettings = [
-    { key: 'site_title', value: 'PIVO TECH | Build. Grow. Automate. | Digital Agency & IT Solutions', description: 'Default Page Title for SEO' },
-    { key: 'meta_description', value: 'PIVO TECH is a premier digital technology & IT solutions agency founded by Harish K in Theni, Tamil Nadu. We specialize in high-performance websites, digital marketing, AI agent development, and business workflow automation.', description: 'Meta description for search engines' },
+    { key: 'site_title', value: 'H SQUARE | Build. Grow. Automate. | Digital Agency & IT Solutions', description: 'Default Page Title for SEO' },
+    { key: 'meta_description', value: 'H SQUARE is a premier digital technology & IT solutions agency based in Theni, Tamil Nadu. We specialize in high-performance websites, web applications, AI solutions, and business workflow automation.', description: 'Meta description for search engines' },
     { key: 'google_analytics_id', value: '', description: 'Google Analytics Measurement ID (e.g. G-XXXXXXX)' },
     { key: 'contact_email', value: 'harishkumaravel2007@gmail.com', description: 'Public Contact Email' },
     { key: 'contact_phone', value: '+91 99442 45043', description: 'Public Contact Phone / WhatsApp' },
     { key: 'address_location', value: 'Theni, Tamil Nadu, India.', description: 'Headquarters Location' },
     { key: 'instagram_url', value: 'https://www.instagram.com/_pivo.tech/', description: 'Official Instagram' },
-    { key: 'linkedin_url', value: 'https://www.linkedin.com/in/harish-k-303480401/', description: 'Founder LinkedIn' }
+    { key: 'linkedin_url', value: 'https://www.linkedin.com/in/harish-k-303480401/', description: 'LinkedIn' }
   ];
 
   const insertSetting = db.prepare(`
@@ -661,5 +517,5 @@ export function initDatabase() {
     insertSetting.run(s.key, s.value, s.description);
   }
 
-  console.log('[Database] PIVO TECH SQLite database initialized successfully.');
+  console.log('[Database] H SQUARE SQLite database initialized successfully.');
 }

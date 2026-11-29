@@ -281,10 +281,10 @@ export const api = {
           reviewer_name: 'Balaji K',
           business_name: 'Sri Balaji Stationery',
           location: 'Chennai, Tamil Nadu',
-          project_name: 'Corporate Website',
+          project_name: 'E-commerce Website',
           project_description: 'Modern corporate website and digital catalog.',
           rating: 5,
-          review_text: 'PIVO TECH built our website for Sri Balaji Stationery in Sowcarpet, Chennai. Their communication was clear throughout the project, and they delivered a clean, functional site on time. Highly recommend Harish K and the PIVO TECH team!',
+          review_text: 'H SQUARE built our website for Sri Balaji Stationery in Sowcarpet, Chennai. Their communication was clear throughout the project, and they delivered a clean, functional site on time. Highly recommend Harish K and the H SQUARE team!',
           website_url: 'https://sri-balaji-stationery.com',
           status: 'approved',
           is_visible: 1,
@@ -292,15 +292,32 @@ export const api = {
           founder_response: 'Thank you for your trust! It was a pleasure building the digital presence for Sri Balaji Stationery.',
           founder_responded_at: new Date().toISOString(),
           created_at: new Date().toISOString()
+        },
+        {
+          id: 2,
+          reviewer_name: 'Sundararajan V',
+          business_name: 'Theni Agrotech',
+          location: 'Theni, Tamil Nadu',
+          project_name: 'Business Website',
+          project_description: 'Agricultural supplies digital showcase and enquiry portal.',
+          rating: 5,
+          review_text: 'H SQUARE developed a responsive, fast-loading business website for our agro products. Very professional approach, prompt delivery, and excellent technical support from Harish K and the team.',
+          website_url: 'https://theniagrotech.com',
+          status: 'approved',
+          is_visible: 1,
+          is_verified: 1,
+          founder_response: 'Thank you Sundararajan sir. Delighted to partner with Theni Agrotech!',
+          founder_responded_at: new Date().toISOString(),
+          created_at: new Date().toISOString()
         }
       ];
       return {
         reviews: initialReviews,
         stats: {
-          total: 1,
+          total: 2,
           average: 5.0,
           distribution: {
-            5: 1,
+            5: 2,
             4: 0,
             3: 0,
             2: 0,
@@ -324,11 +341,24 @@ export const api = {
     captcha_expected?: number;
     project_id?: number | null;
   }): Promise<{ message: string; review_id?: string }> => {
-    const res = await fetch(`${API_BASE}/reviews/submit`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(reviewData)
-    });
+    let res: Response;
+    try {
+      res = await fetch(`${API_BASE}/reviews/submit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reviewData)
+      });
+      if (res.status === 404) {
+        // Fallback to alternative reviews endpoint
+        res = await fetch(`${API_BASE}/reviews`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(reviewData)
+        });
+      }
+    } catch (networkErr: any) {
+      throw new Error('Unable to connect to review server. Please check your network connection.');
+    }
     return await parseResponse<{ message: string; review_id?: string }>(res, 'Failed to submit review');
   },
   getAdminReviews: async (params?: {

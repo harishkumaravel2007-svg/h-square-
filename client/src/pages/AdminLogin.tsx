@@ -83,12 +83,12 @@ export const AdminLogin: React.FC = () => {
           <Logo variant="light" size="lg" />
         </div>
         <h2 className="text-2xl font-extrabold text-[#101B33] tracking-tight">
-          {isSetup === false ? 'Initial Admin Security Setup' : 'PIVO TECH Administration'}
+          {isSetup === false ? 'Initial Admin Security Setup' : 'H SQUARE Administration'}
         </h2>
         <p className="mt-1 text-xs text-slate-500">
           {isSetup === false
             ? 'Set your private administrator credentials. No default credentials exist.'
-            : 'Authorized Founder & Management Gateway'}
+            : 'Authorized Administration Gateway'}
         </p>
       </div>
 
