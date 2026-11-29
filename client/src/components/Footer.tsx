@@ -32,7 +32,7 @@ export const Footer: React.FC = () => {
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
               <a
-                href="https://wa.me/919944245043?text=Hello%20H%20SQUARE%2C%20I%20would%20like%20to%20discuss%20a%20project%20with%20your%20team."
+                href="https://wa.me/919944245043?text=Hello%20H%20SQUARE%2C%20I%20would%20like%20to%20discuss%20a%20project."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-semibold bg-[#1C2C4E] text-slate-200 hover:text-white hover:bg-[#253966] transition-colors border border-slate-700/60"
@@ -51,7 +51,7 @@ export const Footer: React.FC = () => {
           <div className="lg:col-span-2 space-y-4">
             <Logo variant="dark" size="md" />
             <p className="text-slate-400 text-sm leading-relaxed max-w-sm mt-3">
-              H SQUARE is a premier digital technology and IT solutions agency based in Theni, Tamil Nadu, India. Delivering practical, scalable digital solutions for startups and enterprises across India and international markets.
+              H SQUARE is a premier digital technology and IT solutions agency in Theni, Tamil Nadu, India. Delivering practical, scalable digital solutions for startups and enterprises across India and international markets.
             </p>
             
             <div className="pt-2 flex items-center gap-3">

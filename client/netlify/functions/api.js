@@ -1,87 +1,30 @@
 // Netlify Serverless Function for H SQUARE API
-// Provides native JSON API endpoints when the frontend is hosted on Netlify or serverless runtimes
+// Provides native JSON API endpoints when the frontend is hosted on Netlify
 
 const approvedInitialReviews = [
   {
     id: 1,
-    review_id: 'H-REV-BALAJI',
+    review_id: 'HSQ-REV-BALAJI',
     project_id: null,
     reviewer_name: 'Balaji K',
     business_name: 'Sri Balaji Stationery',
     location: 'Chennai, Sowcarpet',
-    project_name: 'E-commerce Website',
+    project_name: 'Corporate Website',
     rating: 5,
-    review_text: 'H SQUARE built our website for Sri Balaji Stationery in Sowcarpet, Chennai. Their communication was clear throughout the project, and they delivered a clean, functional site on time. Highly recommend Harish K and the H SQUARE team!',
+    review_text: 'H SQUARE built our website for Sri Balaji Stationery in Sowcarpet, Chennai. Their communication was clear throughout the project, and they delivered a clean, functional site on time. Highly recommend the H SQUARE team!',
     website_url: 'https://sri-balaji-stationery.com',
     status: 'approved',
     is_visible: 1,
     is_verified: 1,
     founder_response: 'Thank you for your trust! It was a pleasure building the digital presence for Sri Balaji Stationery.',
-    founder_responded_at: '2025-02-15T10:00:00.000Z',
-    created_at: '2025-02-14T09:30:00.000Z',
-    linked_project_name: 'Sri Balaji Stationery'
-  },
-  {
-    id: 2,
-    review_id: 'H-REV-SUNDAR',
-    project_id: null,
-    reviewer_name: 'Sundararajan V',
-    business_name: 'Theni Agrotech',
-    location: 'Theni, Tamil Nadu',
-    project_name: 'Business Website',
-    rating: 5,
-    review_text: 'H SQUARE developed a responsive, fast-loading business website for our agro products. Very professional approach, prompt delivery, and excellent technical support from Harish K and the team.',
-    website_url: 'https://theniagrotech.com',
-    status: 'approved',
-    is_visible: 1,
-    is_verified: 1,
-    founder_response: 'Thank you Sundararajan sir. Delighted to partner with Theni Agrotech!',
-    founder_responded_at: '2025-02-18T14:00:00.000Z',
-    created_at: '2025-02-17T11:20:00.000Z',
-    linked_project_name: 'Theni Agrotech'
+    founder_responded_at: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    linked_project_name: null
   }
 ];
 
-// Clean empty portfolio projects array (demo projects removed)
+// Six demo projects deleted as requested; portfolio remains empty until admin creates real projects
 const publishedInitialProjects = [];
-
-const servicesList = [
-  {
-    id: 1,
-    slug: 'business-websites',
-    title: 'Business Websites',
-    short_description: 'High-conversion, lightning-fast digital storefronts for growing enterprises.',
-    price_starting_at: '₹14,999'
-  },
-  {
-    id: 2,
-    slug: 'ecommerce-websites',
-    title: 'E-commerce Websites',
-    short_description: 'Custom e-commerce platforms with payment gateway, catalog, and inventory sync.',
-    price_starting_at: '₹24,999'
-  },
-  {
-    id: 3,
-    slug: 'web-applications',
-    title: 'Web Applications',
-    short_description: 'Enterprise portals, SaaS dashboards, and workflow management systems.',
-    price_starting_at: '₹34,999'
-  },
-  {
-    id: 4,
-    slug: 'ai-solutions',
-    title: 'AI Solutions',
-    short_description: 'Gemini-powered smart customer agents, conversational chatbots, and automated triage.',
-    price_starting_at: '₹19,999'
-  },
-  {
-    id: 5,
-    slug: 'business-automation',
-    title: 'Business Automation',
-    short_description: 'End-to-end automated workflows connecting WhatsApp, CRM, spreadsheets, and billing.',
-    price_starting_at: '₹19,999'
-  }
-];
 
 export const handler = async (event) => {
   const headers = {
@@ -95,25 +38,25 @@ export const handler = async (event) => {
     return { statusCode: 204, headers, body: '' };
   }
 
-  // Normalize path by stripping functions prefix and /api prefix
-  let rawPath = (event.path || '').replace(/^\/\.netlify\/functions\/api/, '').replace(/^\/api/, '');
-  if (!rawPath.startsWith('/')) rawPath = '/' + rawPath;
-  const path = rawPath.replace(/\/+$/, '') || '/';
+  let reqPath = event.path || '';
+  if (event.rawUrl) {
+    try {
+      const parsed = new URL(event.rawUrl);
+      if (parsed.pathname && parsed.pathname.length > reqPath.length) {
+        reqPath = parsed.pathname;
+      }
+    } catch (e) {}
+  }
+
+  const path = reqPath
+    .replace(/^\/\.netlify\/functions\/api/, '')
+    .replace(/^\/api/, '')
+    .replace(/\/$/, '') || '/';
 
   try {
-    // 1. Submit review (handles /reviews/submit and /reviews)
+    // 1. Submit review (both /reviews/submit and /reviews)
     if (event.httpMethod === 'POST' && (path === '/reviews/submit' || path === '/reviews')) {
-      let data = {};
-      try {
-        data = JSON.parse(event.body || '{}');
-      } catch (e) {
-        return {
-          statusCode: 400,
-          headers,
-          body: JSON.stringify({ success: false, error: 'Invalid JSON payload received.' })
-        };
-      }
-
+      const data = JSON.parse(event.body || '{}');
       if (!data.reviewer_name || !data.reviewer_name.trim()) {
         return {
           statusCode: 400,
@@ -121,8 +64,7 @@ export const handler = async (event) => {
           body: JSON.stringify({ success: false, error: 'Your name is required.' })
         };
       }
-      const rating = Number(data.rating);
-      if (!rating || rating < 1 || rating > 5) {
+      if (!data.rating || data.rating < 1 || data.rating > 5) {
         return {
           statusCode: 400,
           headers,
@@ -136,20 +78,19 @@ export const handler = async (event) => {
           body: JSON.stringify({ success: false, error: 'Review text must be at least 10 characters.' })
         };
       }
-      const reviewId = `H-REV-${Date.now().toString().slice(-6)}`;
+      const reviewId = `HSQ-REV-${Date.now().toString().slice(-6)}`;
       return {
         statusCode: 201,
         headers,
         body: JSON.stringify({
           success: true,
-          message: 'Thank you for your review! It has been received and entered pending moderation. Once verified by the H SQUARE team, it will appear publicly.',
-          review_id: reviewId,
-          reviewId
+          message: 'Thank you! Your client review has been submitted successfully and recorded for verification.',
+          review_id: reviewId
         })
       };
     }
 
-    // 2. Get reviews (handles /reviews)
+    // 2. Get reviews
     if (event.httpMethod === 'GET' && path === '/reviews') {
       return {
         statusCode: 200,
@@ -160,53 +101,39 @@ export const handler = async (event) => {
           stats: {
             total: approvedInitialReviews.length,
             average: 5.0,
-            distribution: { 5: 2, 4: 0, 3: 0, 2: 0, 1: 0 }
+            distribution: { 5: approvedInitialReviews.length, 4: 0, 3: 0, 2: 0, 1: 0 }
           }
         })
       };
     }
 
-    // 3. Submit enquiry (handles /enquiries/submit and /enquiries)
+    // 3. Submit enquiry
     if (event.httpMethod === 'POST' && (path === '/enquiries/submit' || path === '/enquiries')) {
-      const leadId = `H-LEAD-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+      const leadId = `HSQ-LEAD-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
       return {
         statusCode: 201,
         headers,
         body: JSON.stringify({
           success: true,
           message: 'Thank you! Your project enquiry has been submitted. The H SQUARE team will contact you shortly.',
-          lead_id: leadId,
-          leadId
+          lead_id: leadId
         })
       };
     }
 
-    // 4. Get projects (handles /projects)
+    // 4. Get projects (empty until real projects are added by admin)
     if (event.httpMethod === 'GET' && path === '/projects') {
       return {
         statusCode: 200,
         headers,
         body: JSON.stringify({
           success: true,
-          projects: publishedInitialProjects,
-          count: 0
+          projects: publishedInitialProjects
         })
       };
     }
 
-    // 5. Get services (handles /services)
-    if (event.httpMethod === 'GET' && path === '/services') {
-      return {
-        statusCode: 200,
-        headers,
-        body: JSON.stringify({
-          success: true,
-          services: servicesList
-        })
-      };
-    }
-
-    // 6. Company info (handles /company)
+    // 5. Company info
     if (event.httpMethod === 'GET' && path === '/company') {
       return {
         statusCode: 200,
@@ -221,43 +148,79 @@ export const handler = async (event) => {
           phone: '+91 99442 45043',
           whatsapp: '+91 99442 45043',
           website: 'https://hsquare.in',
-          instagram: 'https://www.instagram.com/_pivo.tech/',
-          linkedin: 'https://www.linkedin.com/in/harish-k-303480401/',
-          about_intro: 'H SQUARE is a premier digital technology and growth agency based in Theni, Tamil Nadu, India. We architect high-converting web applications, bespoke e-commerce platforms, AI agent workflows, and automated operations.'
+          about_intro: 'H SQUARE is a technology-focused digital solutions agency based in Theni, Tamil Nadu, India. We build high-conversion websites, modern web applications, AI solutions, and automated business workflows.'
         })
       };
     }
 
-    // 7. Health check (handles /health)
-    if (event.httpMethod === 'GET' && path === '/health') {
+    // 6. Services list
+    if (event.httpMethod === 'GET' && path === '/services') {
       return {
         statusCode: 200,
         headers,
         body: JSON.stringify({
-          status: 'healthy',
-          service: 'H SQUARE API',
-          business: 'H SQUARE',
-          tagline: 'Build. Grow. Automate.',
-          timestamp: new Date().toISOString()
+          success: true,
+          services: [
+            {
+              id: 1,
+              title: 'Business Websites',
+              slug: 'business-websites',
+              short_description: 'High-conversion corporate websites engineered for authority, speed, and consistent client lead acquisition.',
+              icon: 'Globe',
+              is_featured: 1,
+              deliverables: ['Custom UI/UX', 'SEO Optimization', 'Lead Capture Funnels', 'Sub-second Load Times']
+            },
+            {
+              id: 2,
+              title: 'E-commerce Websites',
+              slug: 'ecommerce-websites',
+              short_description: 'Streamlined online retail storefronts with frictionless checkout, inventory syncing, and payment gateways.',
+              icon: 'ShoppingCart',
+              is_featured: 1,
+              deliverables: ['Product Catalogs', 'Payment Gateways', 'Inventory Sync', 'Mobile-First Checkout']
+            },
+            {
+              id: 3,
+              title: 'Web Applications',
+              slug: 'web-applications',
+              short_description: 'Scalable SaaS platforms, customer portals, and internal operations dashboards with role-based security.',
+              icon: 'LayoutDashboard',
+              is_featured: 1,
+              deliverables: ['Custom Dashboards', 'Role-Based Access', 'RESTful API Backends', 'Real-Time Sync']
+            },
+            {
+              id: 4,
+              title: 'AI Solutions',
+              slug: 'ai-solutions',
+              short_description: 'Custom AI integration, intelligent domain agents, automated customer support, and LLM-powered workflows.',
+              icon: 'Bot',
+              is_featured: 1,
+              deliverables: ['Gemini API Concierge', 'Document Intelligence', 'Automated Triage', 'Natural Language Workflows']
+            },
+            {
+              id: 5,
+              title: 'Business Automation',
+              slug: 'business-automation',
+              short_description: 'End-to-end workflow automation connecting CRMs, WhatsApp notifications, invoices, and accounting systems.',
+              icon: 'Zap',
+              is_featured: 1,
+              deliverables: ['WhatsApp Lead Alerts', 'Invoice Automation', 'Multi-App Sync', 'Zero-Manual Overhead']
+            }
+          ]
         })
       };
     }
 
-    // Fallback response for unmapped endpoints
     return {
       statusCode: 200,
       headers,
-      body: JSON.stringify({
-        status: 'active',
-        service: 'H SQUARE Serverless API',
-        endpoint: path
-      })
+      body: JSON.stringify({ message: 'H SQUARE Serverless API Active', endpoint: path })
     };
   } catch (error) {
     return {
       statusCode: 500,
       headers,
-      body: JSON.stringify({ success: false, error: error.message || 'Internal server error' })
+      body: JSON.stringify({ success: false, error: error.message })
     };
   }
 };

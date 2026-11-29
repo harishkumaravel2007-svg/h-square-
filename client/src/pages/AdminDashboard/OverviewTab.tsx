@@ -84,7 +84,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ setActiveTab }) => {
             H SQUARE Command Suite
           </h1>
           <p className="text-slate-400 text-xs sm:text-sm mt-1">
-            H SQUARE &bull; Headquarters: Theni, Tamil Nadu, India.
+            Executive Control &bull; Theni, Tamil Nadu, India.
           </p>
         </div>
 

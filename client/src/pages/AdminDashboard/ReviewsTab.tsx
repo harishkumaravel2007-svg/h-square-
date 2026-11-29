@@ -411,7 +411,7 @@ export const ReviewsTab: React.FC = () => {
       <div className="space-y-4">
         {filteredReviews.length > 0 ? (
           filteredReviews.map((rev) => {
-            const displayId = rev.review_id || `H-REV-${rev.id}`;
+            const displayId = rev.review_id || `HSQ-REV-${rev.id}`;
 
             return (
               <div
@@ -534,7 +534,7 @@ export const ReviewsTab: React.FC = () => {
                     <div className="flex items-center justify-between text-[11px] font-bold text-[#101B33] mb-1">
                       <div className="flex items-center gap-1.5">
                         <CornerDownRight className="w-3.5 h-3.5 text-[#C6A15B]" />
-                        <span>Official Response from H SQUARE:</span>
+                        <span>H SQUARE Official Response:</span>
                       </div>
                       {rev.founder_responded_at && (
                         <span className="text-[10px] text-slate-400 font-normal">
@@ -841,7 +841,7 @@ export const ReviewsTab: React.FC = () => {
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div>
                 <span className="text-xs uppercase font-bold tracking-widest text-[#C6A15B]">
-                  Record #{selectedReview.id} &bull; {selectedReview.review_id || `H-REV-${selectedReview.id}`}
+                  Record #{selectedReview.id} &bull; {selectedReview.review_id || `HSQ-REV-${selectedReview.id}`}
                 </span>
                 <h3 className="text-lg font-bold text-[#101B33]">
                   Edit Client Review
@@ -1003,7 +1003,7 @@ export const ReviewsTab: React.FC = () => {
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div>
                 <span className="text-xs uppercase font-bold tracking-widest text-[#C6A15B]">
-                  Official H SQUARE Response
+                  Official Founder Response
                 </span>
                 <h3 className="text-lg font-bold text-[#101B33]">
                   Reply to {selectedReview.business_name || selectedReview.reviewer_name}
@@ -1021,7 +1021,7 @@ export const ReviewsTab: React.FC = () => {
 
               <div>
                 <label className="block font-bold uppercase text-slate-700 mb-1">
-                  Official H SQUARE Response
+                  H SQUARE Official Response
                 </label>
                 <textarea
                   rows={4}
@@ -1044,7 +1044,7 @@ export const ReviewsTab: React.FC = () => {
                   type="submit"
                   className="px-5 py-2 rounded-xl bg-[#101B33] text-white hover:bg-[#1C2C4E] font-semibold"
                 >
-                  Publish Response
+                  Publish Founder Response
                 </button>
               </div>
             </form>

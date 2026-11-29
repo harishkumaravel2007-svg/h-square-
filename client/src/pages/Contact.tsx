@@ -185,7 +185,7 @@ export const Contact: React.FC = () => {
               {/* Action Buttons */}
               <div className="pt-4 flex flex-col gap-3">
                 <a
-                  href="https://wa.me/919944245043?text=Hello%20H%20SQUARE%2C%20I%20would%20like%20to%20discuss%20a%20project%20with%20your%20team."
+                  href="https://wa.me/919944245043?text=Hello%20H%20SQUARE%2C%20I%20would%20like%20to%20discuss%20a%20project."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm"
@@ -260,7 +260,7 @@ export const Contact: React.FC = () => {
                 Send Us a Project Enquiry
               </h2>
               <p className="text-slate-600 text-sm mb-8 leading-relaxed">
-                Provide preliminary details regarding your objectives. All enquiries are recorded securely in our database and personally reviewed by the H SQUARE team.
+                Provide preliminary details regarding your objectives. All enquiries are recorded securely in our database and personally reviewed by our senior technical team.
               </p>
 
               {successMessage && (

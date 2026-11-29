@@ -70,7 +70,7 @@ export const Navbar: React.FC = () => {
             <a
               href="tel:+919944245043"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-colors"
-              title="Call Harish K (+91 99442 45043)"
+              title="Call H SQUARE (+91 99442 45043)"
             >
               <PhoneCall className="w-3.5 h-3.5 text-[#C6A15B]" />
               <span>+91 99442 45043</span>

@@ -61,7 +61,10 @@ export function App() {
               </PublicLayout>
             }
           />
-          <Route path="/founder" element={<Navigate to="/about" replace />} />
+          <Route
+            path="/founder"
+            element={<Navigate to="/about" replace />}
+          />
           <Route
             path="/services"
             element={

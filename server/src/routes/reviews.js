@@ -94,7 +94,7 @@ router.get('/', (req, res) => {
 });
 
 // Public: Submit a client review (Enters pending status awaiting moderation)
-const handleReviewSubmission = (req, res) => {
+router.post('/submit', rateLimiter(60000, 10), (req, res) => {
   const {
     reviewer_name,
     business_name,
@@ -154,7 +154,7 @@ const handleReviewSubmission = (req, res) => {
 
   const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
   const now = new Date().toISOString();
-  const reviewId = `H-REV-${Date.now().toString().slice(-6)}`;
+  const reviewId = `HSQ-REV-${Date.now().toString().slice(-6)}`;
 
   // Spam & duplicate prevention
   const existingDuplicate = db.prepare(`
@@ -219,10 +219,7 @@ const handleReviewSubmission = (req, res) => {
     reviewId,
     id: result.lastInsertRowid
   });
-};
-
-router.post('/submit', rateLimiter(60000, 10), handleReviewSubmission);
-router.post('/', rateLimiter(60000, 10), handleReviewSubmission);
+});
 
 // Admin: Get all reviews with moderation summary, project linking info, search and filter
 router.get('/admin/all', requireAdmin, (req, res) => {
@@ -331,7 +328,7 @@ router.post('/admin/add', requireAdmin, (req, res) => {
   }
 
   const now = new Date().toISOString();
-  const reviewId = `PIVO-REV-${Date.now().toString().slice(-6)}`;
+  const reviewId = `HSQ-REV-${Date.now().toString().slice(-6)}`;
   const founderRespondedAt = founder_response && founder_response.trim() ? now : null;
 
   const result = db.prepare(`

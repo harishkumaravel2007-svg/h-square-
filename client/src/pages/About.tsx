@@ -75,17 +75,17 @@ export const About: React.FC = () => {
 
             <div className="pt-4 flex flex-wrap gap-4">
               <Link
-                to="/reviews"
+                to="/services"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#101B33] text-white hover:bg-[#1C2C4E] transition-colors"
               >
-                <span>Read Client Reviews</span>
+                <span>View Our Capabilities</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                to="/services"
+                to="/contact"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 transition-colors border border-slate-200"
               >
-                <span>View Our Capabilities</span>
+                <span>Initiate Consultation</span>
               </Link>
             </div>
           </div>
@@ -104,10 +104,6 @@ export const About: React.FC = () => {
                 <div>
                   <span className="block text-xs uppercase text-slate-400 font-semibold">Tagline</span>
                   <span className="font-medium text-[#C6A15B]">Build. Grow. Automate.</span>
-                </div>
-                <div>
-                  <span className="block text-xs uppercase text-slate-400 font-semibold">Specialization</span>
-                  <span className="font-semibold text-slate-800">Custom Web, AI &amp; Automation Systems</span>
                 </div>
                 <div>
                   <span className="block text-xs uppercase text-slate-400 font-semibold">Location</span>
@@ -222,7 +218,7 @@ export const About: React.FC = () => {
             Want to discuss how H SQUARE can partner with you?
           </h3>
           <p className="text-slate-400 text-sm max-w-xl mx-auto mb-8">
-            Connect directly with our team to evaluate your digital roadmap.
+            Connect directly with our technical team to evaluate your digital roadmap.
           </p>
           <Link
             to="/contact"

@@ -167,12 +167,19 @@ export const Reviews: React.FC = () => {
             <p className="text-slate-300 text-base sm:text-lg mt-4 leading-relaxed font-normal">
               Explore real feedback, client projects, and verified digital solutions delivered by H SQUARE. Genuine testimonials with live website verification.
             </p>
-            {stats && stats.total > 0 && (
-              <div className="mt-5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 text-xs font-semibold text-[#E5C378] border border-[#C6A15B]/40">
-                <ShieldCheck className="w-4 h-4 text-[#C6A15B]" />
-                <span>Trusted Client Reviews: {stats.total}{stats.total >= 10 ? '+' : ''}</span>
-              </div>
-            )}
+
+            {/* Dynamic Approved Client Reviews Counter Badge */}
+            <div className="mt-6 inline-flex items-center gap-3 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl border border-white/20">
+              <Star className="w-4 h-4 fill-[#C6A15B] text-[#C6A15B]" />
+              <span className="text-white text-sm font-bold">
+                Trusted Client Reviews: {stats?.total ? (stats.total >= 25 ? `${stats.total}+` : `${stats.total}`) : '0'}
+              </span>
+              {stats && stats.total > 0 && (
+                <span className="text-slate-300 text-xs border-l border-white/20 pl-3">
+                  {stats.average} / 5.0 Average
+                </span>
+              )}
+            </div>
           </div>
         </div>
       </section>
@@ -208,7 +215,7 @@ export const Reviews: React.FC = () => {
               </div>
               <p className="text-sm font-semibold text-slate-700">
                 {stats && stats.total > 0
-                  ? `Trusted Client Reviews: ${stats.total}${stats.total >= 10 ? '+' : ''} (${stats.total === 1 ? 'verified review' : 'verified reviews'})`
+                  ? `Based on ${stats.total} verified ${stats.total === 1 ? 'client engagement' : 'client engagements'}`
                   : 'Verified Review Moderation Active'}
               </p>
               <p className="text-xs text-slate-400 mt-1">
@@ -256,7 +263,7 @@ export const Reviews: React.FC = () => {
                   Verified Client Showcase
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Showing {reviews.length} approved public {reviews.length === 1 ? 'review' : 'reviews'} &bull; Trusted Client Reviews: {stats?.total || reviews.length}
+                  Showing {reviews.length} approved public {reviews.length === 1 ? 'testimonial' : 'testimonials'}
                 </p>
               </div>
             </div>
@@ -330,7 +337,7 @@ export const Reviews: React.FC = () => {
                           </blockquote>
                         </div>
 
-                        {/* Official Response from H SQUARE */}
+                        {/* Official Founder Response from Harish K, Founder & Managing Director */}
                         {rev.founder_response && (
                           <div className="mt-5 p-4 sm:p-5 rounded-xl bg-gradient-to-br from-[#101B33]/5 to-slate-50 border border-[#101B33]/15">
                             <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-slate-200/60">
@@ -339,7 +346,7 @@ export const Reviews: React.FC = () => {
                                   H²
                                 </div>
                                 <span className="text-xs font-bold text-[#101B33]">
-                                  Official Response from H SQUARE
+                                  H SQUARE Official Response
                                 </span>
                               </div>
                               {rev.founder_responded_at && (
@@ -395,7 +402,7 @@ export const Reviews: React.FC = () => {
                   Be the First to Review H SQUARE
                 </h4>
                 <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-                  Have you partnered with H SQUARE for your website, web application, or digital transformation? Submit your verified review using the form.
+                  Have you partnered with H SQUARE for your website or digital transformation? Submit your verified review using the form.
                 </p>
               </div>
             )}

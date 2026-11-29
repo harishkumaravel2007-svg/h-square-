@@ -1,5 +1,5 @@
 /**
- * PIVO TECH - Safe External Link & URL Normalization Utility
+ * H SQUARE - Safe External Link & URL Normalization Utility
  * Validates external domains, prevents self-referential / relative routing bugs,
  * and normalizes URLs to safe HTTPS.
  */
@@ -20,8 +20,9 @@ export function normalizeExternalUrl(rawUrl?: string | null): string | null {
     return null;
   }
 
-  // Filter out internal / self-referential links that would loop to PIVO TECH domain or current origin
+  // Filter out internal / self-referential links that would loop to H SQUARE domain or current origin
   if (
+    lower.includes('hsquare.in/portfolio') ||
     lower.includes('pivotech.in/portfolio') ||
     lower.includes('pivotech07.netlify.app/portfolio') ||
     lower.startsWith('/portfolio') ||

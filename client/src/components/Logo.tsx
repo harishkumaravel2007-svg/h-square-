@@ -24,7 +24,7 @@ export const Logo: React.FC<LogoProps> = ({
 
   return (
     <Link to="/" className={`inline-flex items-center gap-3 group focus:outline-none ${className}`}>
-      {/* Precision Geometric H Emblem */}
+      {/* Precision Geometric H SQUARE Emblem */}
       <div className={`relative flex items-center justify-center shrink-0 ${
         size === 'sm' ? 'w-8 h-8 rounded-lg' : size === 'lg' ? 'w-12 h-12 rounded-xl' : 'w-10 h-10 rounded-xl'
       } bg-[#101B33] border border-[#C6A15B]/30 shadow-subtle group-hover:border-[#C6A15B] transition-colors`}>
@@ -35,20 +35,22 @@ export const Logo: React.FC<LogoProps> = ({
           className="w-full h-full p-1.5"
         >
           <defs>
-            <linearGradient id="logoGoldH" x1="0%" y1="0%" x2="100%" y2="100%">
+            <linearGradient id="logoGoldG" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#E5C378" />
               <stop offset="50%" stopColor="#C6A15B" />
               <stop offset="100%" stopColor="#9E7D3B" />
             </linearGradient>
           </defs>
-          {/* Left Vertical Pillar */}
-          <rect x="11" y="10" width="6" height="28" rx="2" fill="#FFFFFF" />
-          {/* Right Vertical Pillar */}
-          <rect x="31" y="10" width="6" height="28" rx="2" fill="#FFFFFF" />
-          {/* Geometric Horizontal Bridge */}
-          <rect x="14" y="21" width="20" height="6" rx="1.5" fill="url(#logoGoldH)" />
-          {/* Core Geometric Square Accent */}
-          <rect x="21" y="13" width="6" height="6" rx="1" fill="url(#logoGoldH)" />
+          {/* Left Pillar */}
+          <rect x="12" y="11" width="5.5" height="26" rx="2.5" fill="#FFFFFF" />
+          {/* Right Pillar */}
+          <rect x="30.5" y="11" width="5.5" height="26" rx="2.5" fill="#FFFFFF" />
+          {/* Horizontal Crossbar */}
+          <rect x="15.5" y="21.5" width="17" height="5" rx="2" fill="url(#logoGoldG)" />
+          {/* Tech Square Superscript (Square / H²) */}
+          <rect x="29" y="8" width="7.5" height="7.5" rx="2" fill="url(#logoGoldG)" />
+          {/* Core Dot */}
+          <circle cx="24" cy="24" r="1.5" fill="#FFFFFF" />
         </svg>
       </div>
 

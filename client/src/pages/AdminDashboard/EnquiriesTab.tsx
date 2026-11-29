@@ -92,7 +92,7 @@ export const EnquiriesTab: React.FC = () => {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `hsquare_client_leads_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `h_square_client_leads_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -337,7 +337,7 @@ export const EnquiriesTab: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2">
                   <a
                     href={`https://wa.me/${enq.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                      `Hello ${enq.full_name}, this is Harish K from H SQUARE regarding your inquiry (${enq.lead_id || `#${enq.id}`}) for ${enq.service_required}.`
+                      `Hello ${enq.full_name}, this is H SQUARE regarding your inquiry (${enq.lead_id || `#${enq.id}`}) for ${enq.service_required}.`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"

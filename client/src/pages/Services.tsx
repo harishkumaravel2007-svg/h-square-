@@ -188,7 +188,7 @@ export const Services: React.FC = () => {
         captcha_expected: captchaNum1 + captchaNum2
       });
 
-      setEnquirySuccessMsg(`Thank you! Your project enquiry #${res.enquiryId} has been registered successfully. The H SQUARE team will review your requirements and reach out within 4 business hours.`);
+      setEnquirySuccessMsg(`Thank you! Your project enquiry #${res.enquiryId} has been registered successfully. The H SQUARE technical team will review your requirements and reach out within 4 business hours.`);
     } catch (err: any) {
       setEnquiryErrorMsg(err.message || 'Failed to submit enquiry. Please try again or message via WhatsApp.');
     } finally {
@@ -439,7 +439,7 @@ export const Services: React.FC = () => {
                       </button>
 
                       <a
-                        href={`https://wa.me/919944245043?text=${encodeURIComponent(`Hello H SQUARE, I am interested in H SQUARE's "${service.title}". Please share consultation details.`)}`}
+                        href={`https://wa.me/919944245043?text=${encodeURIComponent(`Hello H SQUARE, I am interested in "${service.title}". Please share consultation details.`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-all ml-auto"
@@ -618,7 +618,7 @@ export const Services: React.FC = () => {
           {[
             {
               q: 'How do we get started with a project?',
-              a: 'You can submit your project requirements using any of our service enquiry forms or reach out directly via WhatsApp (+91 99442 45043). The H SQUARE team conducts an initial technical scoping review within 4 business hours and provides a clear timeline and milestone proposal.'
+              a: 'You can submit your project requirements using any of our service enquiry forms or reach out directly via WhatsApp (+91 99442 45043). The H SQUARE engineering team conducts an initial technical scoping review within 4 business hours and provides a clear timeline and milestone proposal.'
             },
             {
               q: 'Do you work with international clients outside India?',
@@ -634,7 +634,7 @@ export const Services: React.FC = () => {
             },
             {
               q: 'What kind of support and warranty is provided after launch?',
-              a: 'Every completed solution includes a comprehensive post-deployment warranty covering bug fixes, performance tuning, and security updates, with direct technical oversight from the H SQUARE engineering team.'
+              a: 'Every completed solution includes a comprehensive post-deployment warranty covering bug fixes, performance tuning, and security updates, with direct architectural oversight from senior H SQUARE engineers.'
             }
           ].map((faq, idx) => (
             <div
@@ -844,14 +844,14 @@ export const Services: React.FC = () => {
                   Guaranteed H SQUARE Standards:
                 </span>
                 <p className="text-slate-600 leading-relaxed">
-                  Every solution is engineered without basic third-party templates. All client projects receive direct architectural oversight from the H SQUARE engineering team, post-launch warranties, and responsive support.
+                  Every solution is engineered without basic third-party templates. All client projects receive direct architectural oversight from our senior technical team, post-launch warranties, and responsive support.
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
               <a
-                href={`https://wa.me/919944245043?text=${encodeURIComponent(`Hello H SQUARE, I am reviewing the "${detailsModalService.title}" details on H SQUARE website and have questions.`)}`}
+                href={`https://wa.me/919944245043?text=${encodeURIComponent(`Hello H SQUARE, I am reviewing the "${detailsModalService.title}" details on your website and have questions.`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-xs font-bold text-emerald-800 hover:underline flex items-center gap-1.5"
@@ -1150,7 +1150,7 @@ export const Services: React.FC = () => {
               <ArrowRight className="w-4 h-4" />
             </Link>
             <a
-              href="https://wa.me/919944245043?text=Hello%20H%20SQUARE%2C%20I%20would%20like%20to%20discuss%20a%20digital%20project%20for%20my%20business."
+              href="https://wa.me/919944245043?text=Hello%20H%20SQUARE%2C%20I%20would%20like%20to%20discuss%20a%20project."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold bg-[#1C2C4E] text-slate-200 hover:text-white transition-colors border border-slate-700/60"

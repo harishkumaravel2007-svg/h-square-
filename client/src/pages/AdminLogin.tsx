@@ -88,7 +88,7 @@ export const AdminLogin: React.FC = () => {
         <p className="mt-1 text-xs text-slate-500">
           {isSetup === false
             ? 'Set your private administrator credentials. No default credentials exist.'
-            : 'Authorized Administration Gateway'}
+            : 'Authorized Management Gateway'}
         </p>
       </div>
 
@@ -112,7 +112,7 @@ export const AdminLogin: React.FC = () => {
             /* First-Time Setup Form */
             <form onSubmit={handleSetup} className="space-y-4">
               <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
-                <strong>First-Time Setup:</strong> Create the root administrator profile for Harish K. This endpoint disables automatically once initialized.
+                <strong>First-Time Setup:</strong> Create the root administrator profile for H SQUARE. This endpoint disables automatically once initialized.
               </div>
 
               <div>

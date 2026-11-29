@@ -213,26 +213,31 @@ export function initDatabase() {
 
   // Backfill existing reviews & projects relationships
   db.exec(`
-    UPDATE reviews SET review_id = 'H-REV-' || id WHERE review_id IS NULL;
-    UPDATE projects SET status = 'published' WHERE status IS NULL;
-    UPDATE projects SET is_published = 1 WHERE is_published IS NULL;
-    UPDATE projects SET updated_at = created_at WHERE updated_at IS NULL;
-    UPDATE company_info SET business_name = 'H SQUARE' WHERE business_name LIKE '%PIVO%';
-    UPDATE company_info SET about_intro = 'H SQUARE is a technology-focused digital solutions agency based in Theni, Tamil Nadu, India. We focus on helping startups, entrepreneurs and businesses build their digital presence, improve customer engagement and simplify operations using modern technology.' WHERE about_intro LIKE '%PIVO TECH%';
+    UPDATE reviews SET review_id = 'HSQ-REV-' || id WHERE review_id IS NULL;
+    UPDATE reviews SET review_id = REPLACE(review_id, 'PIVO-REV', 'HSQ-REV') WHERE review_id LIKE 'PIVO-REV%';
     UPDATE reviews SET review_text = REPLACE(review_text, 'PIVO TECH', 'H SQUARE') WHERE review_text LIKE '%PIVO TECH%';
-    UPDATE reviews SET project_id = NULL WHERE project_id IS NOT NULL;
+    UPDATE reviews SET review_text = REPLACE(review_text, 'Harish K and the PIVO TECH team', 'the H SQUARE team') WHERE review_text LIKE '%PIVO TECH%';
+    UPDATE reviews SET project_id = NULL WHERE project_id IN (
+      SELECT id FROM projects WHERE slug IN (
+        'nexus-corporate-portal',
+        'aura-commerce-platform',
+        'omniassist-intelligent-agent',
+        'sri-balaji-stationery',
+        'pulseops-portal',
+        'apex-flow-automator'
+      ) OR is_demo_concept = 1
+    );
     DELETE FROM projects WHERE slug IN (
       'nexus-corporate-portal',
       'aura-commerce-platform',
       'omniassist-intelligent-agent',
-      'vanguard-ai-concierge',
       'sri-balaji-stationery',
       'pulseops-portal',
       'apex-flow-automator'
     ) OR is_demo_concept = 1;
+    UPDATE company_info SET business_name = 'H SQUARE' WHERE business_name LIKE '%PIVO%';
     UPDATE settings SET value = 'https://www.linkedin.com/in/harish-k-303480401/' WHERE key = 'linkedin_url';
     UPDATE settings SET value = 'H SQUARE | Build. Grow. Automate. | Digital Agency & IT Solutions' WHERE key = 'site_title';
-    UPDATE settings SET value = 'H SQUARE is a premier digital technology & IT solutions agency based in Theni, Tamil Nadu. We specialize in high-performance websites, web applications, AI solutions, and business workflow automation.' WHERE key = 'meta_description';
   `);
 
   // Admin users table exists. No default or hardcoded credentials are seeded.
@@ -257,7 +262,7 @@ export function initDatabase() {
         email, phone, whatsapp, website, instagram, linkedin, about_intro, mission, vision, values_json, updated_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
-      'PIVO TECH',
+      'H SQUARE',
       'Harish K',
       'Build. Grow. Automate.',
       'Digital Technology & IT Solutions Agency',
@@ -266,10 +271,10 @@ export function initDatabase() {
       'harishkumaravel2007@gmail.com',
       '+91 99442 45043',
       '+91 99442 45043',
-      'https://pivotech.in',
+      'https://hsquare.in',
       'https://www.instagram.com/_pivo.tech/',
       'https://www.linkedin.com/in/harish-k-303480401/',
-      'PIVO TECH is a technology-focused digital solutions business founded by Harish K in Theni, Tamil Nadu, India. We focus on helping startups, entrepreneurs and businesses build their digital presence, improve customer engagement and simplify operations using modern technology.',
+      'H SQUARE is a technology-focused digital solutions agency based in Theni, Tamil Nadu, India. We build high-conversion websites, modern web applications, AI solutions, and automated business workflows.',
       'Our mission is to deliver practical, reliable and scalable digital solutions.',
       'To become a trusted digital technology partner for businesses across India and international markets.',
       values,
@@ -465,22 +470,22 @@ export function initDatabase() {
     }
   }
 
-  // Portfolio projects are managed exclusively via Admin Portal (no sample demo seeding)
-  // Ensure Sri Balaji Stationery client review exists in reviews if empty
+  // Seed Sri Balaji Stationery client review if no reviews exist
   const balajiReviewCheck = db.prepare("SELECT id FROM reviews WHERE business_name LIKE '%Sri Balaji%' OR reviewer_name LIKE '%Balji%' OR reviewer_name LIKE '%Balaji%'").get();
   if (!balajiReviewCheck) {
     const now = new Date().toISOString();
     db.prepare(`
       INSERT INTO reviews (
-        reviewer_name, business_name, location, project_name, project_description,
+        review_id, reviewer_name, business_name, location, project_name, project_description,
         rating, review_text, website_url, status, is_visible, is_verified,
         founder_response, founder_responded_at, created_by, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
+      'HSQ-REV-BALAJI',
       'Balaji K',
       'Sri Balaji Stationery',
       'Chennai, Sowcarpet',
-      'E-commerce & Retail Store Website',
+      'Corporate Website',
       'Digital product showcase and online customer ordering workflow.',
       5,
       'H SQUARE built our website for Sri Balaji Stationery in Sowcarpet, Chennai. Their communication was clear throughout the project, and they delivered a clean, functional site on time. Highly recommend the H SQUARE team!',
@@ -502,10 +507,12 @@ export function initDatabase() {
     { key: 'meta_description', value: 'H SQUARE is a premier digital technology & IT solutions agency based in Theni, Tamil Nadu. We specialize in high-performance websites, web applications, AI solutions, and business workflow automation.', description: 'Meta description for search engines' },
     { key: 'google_analytics_id', value: '', description: 'Google Analytics Measurement ID (e.g. G-XXXXXXX)' },
     { key: 'contact_email', value: 'harishkumaravel2007@gmail.com', description: 'Public Contact Email' },
+    { key: 'google_analytics_id', value: '', description: 'Google Analytics Measurement ID (e.g. G-XXXXXXX)' },
+    { key: 'contact_email', value: 'harishkumaravel2007@gmail.com', description: 'Public Contact Email' },
     { key: 'contact_phone', value: '+91 99442 45043', description: 'Public Contact Phone / WhatsApp' },
     { key: 'address_location', value: 'Theni, Tamil Nadu, India.', description: 'Headquarters Location' },
     { key: 'instagram_url', value: 'https://www.instagram.com/_pivo.tech/', description: 'Official Instagram' },
-    { key: 'linkedin_url', value: 'https://www.linkedin.com/in/harish-k-303480401/', description: 'LinkedIn' }
+    { key: 'linkedin_url', value: 'https://www.linkedin.com/in/harish-k-303480401/', description: 'Founder LinkedIn' }
   ];
 
   const insertSetting = db.prepare(`
