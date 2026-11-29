@@ -83,7 +83,7 @@ const servicesList = [
   }
 ];
 
-const handler = async (event) => {
+export const handler = async (event) => {
   const headers = {
     'Content-Type': 'application/json',
     'Access-Control-Allow-Origin': '*',
@@ -262,5 +262,4 @@ const handler = async (event) => {
   }
 };
 
-exports.handler = handler;
-module.exports = { handler };
+export default handler;
