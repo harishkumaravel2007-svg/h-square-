@@ -6,8 +6,13 @@
 
 export function normalizeExternalUrl(rawUrl?: string | null): string | null {
   if (!rawUrl || typeof rawUrl !== 'string') return null;
-  const trimmed = rawUrl.trim();
+  let trimmed = rawUrl.trim();
   if (!trimmed || trimmed === '#' || trimmed === '/') return null;
+
+  // Clean duplicate protocol prefixes like https://https://
+  trimmed = trimmed.replace(/^(https?:\/\/)+/i, (m) =>
+    m.toLowerCase().startsWith('https') ? 'https://' : 'http://'
+  );
 
   // Reject dangerous pseudo-protocols
   const lower = trimmed.toLowerCase();
@@ -50,7 +55,7 @@ export function normalizeExternalUrl(rawUrl?: string | null): string | null {
       return null;
     }
 
-    // Filter out malformed duplicated prefixes like 'sri-balaji-stationery.httpssri-balaji-stationeryworkers'
+    // Filter out malformed duplicated prefixes or empty domain segments (e.g. invalid..com)
     if (hostname.includes('http:') || hostname.includes('https:') || hostname.includes('//')) {
       return null;
     }
@@ -60,14 +65,20 @@ export function normalizeExternalUrl(rawUrl?: string | null): string | null {
       return null;
     }
 
-    // Verify valid top-level domain extension (at least 2 letters)
+    // Verify valid top-level domain extension (at least 2 letters) and non-empty labels
     const parts = hostname.split('.');
+    if (parts.some((p) => !p || p.length === 0)) {
+      return null;
+    }
     const tld = parts[parts.length - 1];
     if (!tld || tld.length < 2 || !/^[a-z0-9-]+$/i.test(tld)) {
       return null;
     }
 
-    return parsed.toString();
+    if (parsed.pathname === '/' && !parsed.search && !parsed.hash) {
+      return parsed.origin;
+    }
+    return parsed.href;
   } catch (err) {
     return null;
   }

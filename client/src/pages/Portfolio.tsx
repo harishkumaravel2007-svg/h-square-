@@ -115,23 +115,62 @@ export const Portfolio: React.FC = () => {
                 className="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-subtle hover:shadow-premium transition-all flex flex-col group"
               >
                 {/* Project Image Banner */}
-                <div className="relative aspect-video bg-[#101B33] overflow-hidden">
-                  <img
-                    src={getAssetUrl(project.image_url)}
-                    alt={project.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  {project.is_demo_concept ? (
-                    <span className="absolute top-3 right-3 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase bg-[#101B33]/90 text-[#E5C378] border border-[#C6A15B]/40 backdrop-blur-sm">
-                      Demo Concept
-                    </span>
+                {(() => {
+                  const validLiveUrl = normalizeExternalUrl(project.live_url);
+                  return validLiveUrl ? (
+                    <a
+                      href={validLiveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="relative aspect-video bg-[#101B33] overflow-hidden block group/img"
+                      title={`Visit ${project.name} live website: ${validLiveUrl}`}
+                    >
+                      <img
+                        src={getAssetUrl(project.image_url)}
+                        alt={project.name}
+                        className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
+                      />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white text-xs font-bold">
+                        <Globe className="w-4 h-4 text-[#C6A15B]" />
+                        <span>Visit Live Website</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </div>
+                      {project.is_demo_concept ? (
+                        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase bg-[#101B33]/90 text-[#E5C378] border border-[#C6A15B]/40 backdrop-blur-sm">
+                          Demo Concept
+                        </span>
+                      ) : (
+                        <span className="absolute top-3 right-3 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-emerald-600 text-white shadow-md flex items-center gap-1">
+                          <CheckCircle2 className="w-3 h-3" />
+                          Verified Client Project
+                        </span>
+                      )}
+                    </a>
                   ) : (
-                    <span className="absolute top-3 right-3 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-emerald-600 text-white shadow-md flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3" />
-                      Verified Client Project
-                    </span>
-                  )}
-                </div>
+                    <div
+                      onClick={() => openProjectModal(project)}
+                      className="relative aspect-video bg-[#101B33] overflow-hidden cursor-pointer"
+                      title="Click to view project details"
+                    >
+                      <img
+                        src={getAssetUrl(project.image_url)}
+                        alt={project.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      {project.is_demo_concept ? (
+                        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase bg-[#101B33]/90 text-[#E5C378] border border-[#C6A15B]/40 backdrop-blur-sm">
+                          Demo Concept
+                        </span>
+                      ) : (
+                        <span className="absolute top-3 right-3 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-emerald-600 text-white shadow-md flex items-center gap-1">
+                          <CheckCircle2 className="w-3 h-3" />
+                          Verified Client Project
+                        </span>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {/* Body Content */}
                 <div className="p-7 flex-1 flex flex-col justify-between">
@@ -194,7 +233,17 @@ export const Portfolio: React.FC = () => {
                       <div className="flex items-center gap-2">
                         {(() => {
                           const validLiveUrl = normalizeExternalUrl(project.live_url);
-                          if (!validLiveUrl) return null;
+                          if (!validLiveUrl) {
+                            return (
+                              <span
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-400 cursor-not-allowed"
+                                title="Live website not available for this project"
+                              >
+                                <Globe className="w-3.5 h-3.5 text-slate-300" />
+                                <span>Private Solution</span>
+                              </span>
+                            );
+                          }
                           return (
                             <a
                               href={validLiveUrl}
@@ -263,13 +312,37 @@ export const Portfolio: React.FC = () => {
         >
           <div className="space-y-6">
             {/* Active Image Display */}
-            <div className="aspect-video w-full rounded-2xl overflow-hidden bg-[#101B33] border border-slate-200 shadow-sm relative group">
-              <img
-                src={getAssetUrl(activeImage || selectedProject.image_url)}
-                alt={selectedProject.name}
-                className="w-full h-full object-cover transition-all duration-300"
-              />
-            </div>
+            {(() => {
+              const validLiveUrl = normalizeExternalUrl(selectedProject.live_url);
+              return validLiveUrl ? (
+                <a
+                  href={validLiveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="aspect-video w-full rounded-2xl overflow-hidden bg-[#101B33] border border-slate-200 shadow-sm relative group block"
+                  title={`Open live website: ${validLiveUrl}`}
+                >
+                  <img
+                    src={getAssetUrl(activeImage || selectedProject.image_url)}
+                    alt={selectedProject.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-all duration-300"
+                  />
+                  <div className="absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-[#101B33]/90 text-white text-xs font-bold flex items-center gap-1.5 border border-[#C6A15B]/50 backdrop-blur-sm shadow-md">
+                    <Globe className="w-3.5 h-3.5 text-[#C6A15B]" />
+                    <span>Open Live Website</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </div>
+                </a>
+              ) : (
+                <div className="aspect-video w-full rounded-2xl overflow-hidden bg-[#101B33] border border-slate-200 shadow-sm relative group">
+                  <img
+                    src={getAssetUrl(activeImage || selectedProject.image_url)}
+                    alt={selectedProject.name}
+                    className="w-full h-full object-cover transition-all duration-300"
+                  />
+                </div>
+              );
+            })()}
 
             {/* Screenshots Gallery Strip (if screenshots available) */}
             {((selectedProject.screenshots && selectedProject.screenshots.length > 0) || selectedProject.image_url) && (

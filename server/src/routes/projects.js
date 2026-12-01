@@ -7,31 +7,49 @@ const router = express.Router();
 // Helper to normalize and validate external project live URLs
 function normalizeLiveUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== 'string') return null;
-  const trimmed = rawUrl.trim();
-  if (!trimmed || trimmed === '#' || trimmed === '/') return null;
+  let str = rawUrl.trim();
+  if (!str || str === '#' || str === '/') return null;
 
-  const lower = trimmed.toLowerCase();
+  // Clean duplicate protocol prefixes like https://https://
+  str = str.replace(/^(https?:\/\/)+/i, (m) => m.toLowerCase().startsWith('https') ? 'https://' : 'http://');
+
+  const lower = str.toLowerCase();
   if (lower.startsWith('javascript:') || lower.startsWith('data:') || lower.startsWith('vbscript:') || lower.startsWith('file:')) {
     return null;
   }
-  // Prevent self-referential loops to pivotech domain or internal paths
-  if (lower.includes('pivotech.in/portfolio') || lower.includes('pivotech07.netlify.app/portfolio') || lower.startsWith('/portfolio') || lower.startsWith('portfolio/')) {
+  // Prevent self-referential loops to agency domain or internal paths
+  if (
+    lower.includes('hsquare.in/portfolio') ||
+    lower.includes('pivotech.in/portfolio') ||
+    lower.includes('pivotech07.netlify.app/portfolio') ||
+    lower.startsWith('/portfolio') ||
+    lower.startsWith('portfolio/')
+  ) {
     return null;
   }
 
-  let target = trimmed;
-  if (!/^https?:\/\//i.test(target)) {
-    target = `https://${target}`;
+  // Prepend https:// if protocol is omitted
+  if (!/^https?:\/\//i.test(str)) {
+    str = `https://${str}`;
   }
 
   try {
-    const parsed = new URL(target);
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    const parsed = new URL(str);
+    if (!['http:', 'https:'].includes(parsed.protocol)) return null;
     const hostname = parsed.hostname.toLowerCase();
     if (!hostname || !hostname.includes('.') || hostname.endsWith('.')) return null;
-    if (hostname.includes('http:') || hostname.includes('https:') || hostname.includes('//')) return null;
+    if (hostname.includes('//') || hostname.includes(':')) return null;
     if (hostname === 'localhost' || hostname === '127.0.0.1') return null;
-    return parsed.toString();
+
+    const parts = hostname.split('.');
+    if (parts.some(p => !p || p.length === 0)) return null;
+    const tld = parts[parts.length - 1];
+    if (!tld || tld.length < 2 || !/^[a-z]{2,}$/i.test(tld)) return null;
+
+    if (parsed.pathname === '/' && !parsed.search && !parsed.hash) {
+      return parsed.origin;
+    }
+    return parsed.href;
   } catch {
     return null;
   }
@@ -219,9 +237,19 @@ router.post('/', requireAdmin, (req, res) => {
     return res.status(400).json({ success: false, error: 'Project description is required.' });
   }
 
-  const generatedSlug = (slug && slug.trim())
+  let generatedSlug = (slug && slug.trim())
     ? slug.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
     : name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+  if (!generatedSlug) {
+    generatedSlug = `project-${Date.now().toString().slice(-6)}`;
+  }
+
+  // Ensure unique slug
+  const existingSlug = db.prepare('SELECT id FROM projects WHERE slug = ?').get(generatedSlug);
+  if (existingSlug) {
+    generatedSlug = `${generatedSlug}-${Date.now().toString().slice(-4)}`;
+  }
 
   const techJson = typeof technologies === 'string' ? technologies : JSON.stringify(technologies || []);
   const screenshotsJson = typeof screenshots === 'string' ? screenshots : JSON.stringify(screenshots || []);
@@ -385,6 +413,7 @@ router.put('/:id', requireAdmin, (req, res) => {
     res.json({
       success: true,
       message: 'Project updated successfully.',
+      id: Number(id),
       project: formatProject(updated, true)
     });
   } catch (err) {

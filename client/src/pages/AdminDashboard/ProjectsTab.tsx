@@ -252,16 +252,21 @@ export const ProjectsTab: React.FC = () => {
       };
 
       if (editingProject.id) {
-        await api.updateProject(editingProject.id, payload);
-        setStatusMsg({ type: 'success', text: 'Project updated successfully.' });
+        const res = await api.updateProject(editingProject.id, payload);
+        const savedId = res.project?.id || editingProject.id;
+        setStatusMsg({ type: 'success', text: `Project "${editingProject.name}" updated in database (ID #${savedId}).` });
       } else {
-        await api.createProject(payload);
-        setStatusMsg({ type: 'success', text: 'New project created successfully.' });
+        const res = await api.createProject(payload);
+        const savedId = res.id || res.project?.id;
+        if (!savedId) {
+          throw new Error('Backend did not return a permanent database ID.');
+        }
+        setStatusMsg({ type: 'success', text: `Project "${editingProject.name}" saved to database (ID #${savedId}).` });
       }
       setIsModalOpen(false);
-      loadProjects();
+      await loadProjects();
     } catch (err: any) {
-      setStatusMsg({ type: 'error', text: err.message || 'Failed to save project.' });
+      setStatusMsg({ type: 'error', text: err.message || 'Failed to save project to database.' });
     }
   };
 
@@ -459,6 +464,21 @@ export const ProjectsTab: React.FC = () => {
                   </td>
                   <td className="py-3 px-4 text-right">
                     <div className="inline-flex items-center gap-1.5">
+                      {(() => {
+                        const validUrl = normalizeExternalUrl(p.live_url);
+                        if (!validUrl) return null;
+                        return (
+                          <a
+                            href={validUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="p-1.5 rounded-lg text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50"
+                            title={`Visit Live Website: ${validUrl}`}
+                          >
+                            <Globe className="w-4 h-4" />
+                          </a>
+                        );
+                      })()}
                       <button
                         onClick={() => openPreview(p)}
                         className="p-1.5 rounded-lg text-slate-600 hover:text-[#101B33] hover:bg-slate-100"
@@ -819,9 +839,29 @@ export const ProjectsTab: React.FC = () => {
           maxWidth="2xl"
         >
           <div className="space-y-5 text-xs">
-            <div className="aspect-video w-full rounded-2xl overflow-hidden bg-[#101B33] border border-slate-200">
-              <img src={getAssetUrl(previewProject.image_url)} alt={previewProject.name} className="w-full h-full object-cover" />
-            </div>
+            {(() => {
+              const validUrl = normalizeExternalUrl(previewProject.live_url);
+              return validUrl ? (
+                <a
+                  href={validUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="aspect-video w-full rounded-2xl overflow-hidden bg-[#101B33] border border-slate-200 block relative group"
+                  title={`Open Live Website: ${validUrl}`}
+                >
+                  <img src={getAssetUrl(previewProject.image_url)} alt={previewProject.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                  <div className="absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-[#101B33]/90 text-white text-xs font-bold flex items-center gap-1.5 border border-[#C6A15B]/50">
+                    <Globe className="w-3.5 h-3.5 text-[#C6A15B]" />
+                    <span>Visit Live Website</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </div>
+                </a>
+              ) : (
+                <div className="aspect-video w-full rounded-2xl overflow-hidden bg-[#101B33] border border-slate-200">
+                  <img src={getAssetUrl(previewProject.image_url)} alt={previewProject.name} className="w-full h-full object-cover" />
+                </div>
+              );
+            })()}
 
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <span className="font-bold text-[#C6A15B] uppercase tracking-wider">{previewProject.category}</span>

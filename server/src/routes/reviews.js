@@ -9,13 +9,14 @@ const router = express.Router();
 function normalizeAndValidateUrl(url) {
   if (!url || typeof url !== 'string' || !url.trim()) return null;
   let trimmed = url.trim();
-  if (!/^https?:\/\//i.test(trimmed)) {
-    trimmed = 'https://' + trimmed;
-  }
+  // Strip duplicate or malformed leading protocols
+  trimmed = trimmed.replace(/^(?:https?:\/\/)+/i, '');
+  trimmed = 'https://' + trimmed;
+
   try {
     const parsed = new URL(trimmed);
     if (!['http:', 'https:'].includes(parsed.protocol)) return null;
-    if (!parsed.hostname || !parsed.hostname.includes('.')) return null;
+    if (!parsed.hostname || !parsed.hostname.includes('.') || parsed.hostname.endsWith('.')) return null;
     if (parsed.pathname === '/' && !parsed.search && !parsed.hash) {
       return parsed.origin;
     }
@@ -94,7 +95,7 @@ router.get('/', (req, res) => {
 });
 
 // Public: Submit a client review (Enters pending status awaiting moderation)
-router.post('/submit', rateLimiter(60000, 10), (req, res) => {
+const handleReviewSubmission = (req, res) => {
   const {
     reviewer_name,
     business_name,
@@ -219,7 +220,10 @@ router.post('/submit', rateLimiter(60000, 10), (req, res) => {
     reviewId,
     id: result.lastInsertRowid
   });
-});
+};
+
+router.post('/submit', rateLimiter(60000, 10), handleReviewSubmission);
+router.post('/', rateLimiter(60000, 10), handleReviewSubmission);
 
 // Admin: Get all reviews with moderation summary, project linking info, search and filter
 router.get('/admin/all', requireAdmin, (req, res) => {

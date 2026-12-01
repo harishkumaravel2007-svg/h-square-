@@ -18,6 +18,7 @@ import { api, getAssetUrl } from '../services/api';
 import { Service, Project, Review, ReviewStats } from '../types';
 import { RatingStars } from '../components/RatingStars';
 import { Logo } from '../components/Logo';
+import { normalizeExternalUrl } from '../utils/url';
 
 export const Home: React.FC = () => {
   const [services, setServices] = useState<Service[]>([]);
@@ -318,18 +319,52 @@ export const Home: React.FC = () => {
                 key={project.id}
                 className="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-subtle hover:shadow-premium transition-all duration-200 flex flex-col"
               >
-                <div className="relative aspect-video bg-[#101B33] overflow-hidden group">
-                  <img
-                    src={getAssetUrl(project.image_url)}
-                    alt={project.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  {project.is_demo_concept ? (
-                    <span className="absolute top-3 right-3 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase bg-[#101B33]/90 text-[#E5C378] border border-[#C6A15B]/40 backdrop-blur-sm">
-                      Portfolio Demo
-                    </span>
-                  ) : null}
-                </div>
+                {/* Project Image Banner */}
+                {(() => {
+                  const validLiveUrl = normalizeExternalUrl(project.live_url);
+                  return validLiveUrl ? (
+                    <a
+                      href={validLiveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="relative aspect-video bg-[#101B33] overflow-hidden group block"
+                      title={`Visit ${project.name} live website: ${validLiveUrl}`}
+                    >
+                      <img
+                        src={getAssetUrl(project.image_url)}
+                        alt={project.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white text-xs font-bold">
+                        <Globe className="w-4 h-4 text-[#C6A15B]" />
+                        <span>Visit Website</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </div>
+                      {project.is_demo_concept ? (
+                        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase bg-[#101B33]/90 text-[#E5C378] border border-[#C6A15B]/40 backdrop-blur-sm">
+                          Portfolio Demo
+                        </span>
+                      ) : null}
+                    </a>
+                  ) : (
+                    <Link
+                      to="/portfolio"
+                      className="relative aspect-video bg-[#101B33] overflow-hidden group block"
+                      title="Explore project details"
+                    >
+                      <img
+                        src={getAssetUrl(project.image_url)}
+                        alt={project.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      {project.is_demo_concept ? (
+                        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase bg-[#101B33]/90 text-[#E5C378] border border-[#C6A15B]/40 backdrop-blur-sm">
+                          Portfolio Demo
+                        </span>
+                      ) : null}
+                    </Link>
+                  );
+                })()}
 
                 <div className="p-6 flex-1 flex flex-col justify-between">
                   <div>
@@ -362,13 +397,33 @@ export const Home: React.FC = () => {
                     </div>
                   </div>
 
-                  <Link
-                    to="/portfolio"
-                    className="inline-flex items-center justify-between text-xs font-semibold text-[#101B33] hover:text-[#C6A15B] pt-4 border-t border-slate-100 transition-colors"
-                  >
-                    <span>Explore Case Study</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold gap-2">
+                    <Link
+                      to="/portfolio"
+                      className="inline-flex items-center gap-1 text-[#101B33] hover:text-[#C6A15B] transition-colors"
+                    >
+                      <span>Explore Case Study</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+
+                    {(() => {
+                      const validLiveUrl = normalizeExternalUrl(project.live_url);
+                      if (!validLiveUrl) return null;
+                      return (
+                        <a
+                          href={validLiveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[#C6A15B] hover:text-[#101B33] transition-colors"
+                          title={`Visit live website: ${validLiveUrl}`}
+                        >
+                          <Globe className="w-3.5 h-3.5" />
+                          <span>Visit Website</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      );
+                    })()}
+                  </div>
                 </div>
               </div>
             ))}

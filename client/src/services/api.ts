@@ -199,7 +199,11 @@ export const api = {
       headers: getAuthHeaders(),
       body: JSON.stringify(project)
     });
-    return parseResponse<{ message: string; id: number; project: Project }>(res, 'Failed to create project');
+    const data = await parseResponse<{ message: string; id: number; project: Project }>(res, 'Failed to create project');
+    if (!data || (!data.id && !data.project?.id)) {
+      throw new Error((data as any)?.error || data?.message || 'Database failed to save portfolio project.');
+    }
+    return data;
   },
   updateProject: async (id: number, project: Partial<Project>): Promise<{ message: string; project: Project }> => {
     const res = await fetch(`${API_BASE}/projects/${id}`, {
@@ -207,7 +211,11 @@ export const api = {
       headers: getAuthHeaders(),
       body: JSON.stringify(project)
     });
-    return parseResponse<{ message: string; project: Project }>(res, 'Failed to update project');
+    const data = await parseResponse<{ message: string; id?: number; project: Project }>(res, 'Failed to update project');
+    if (!data || (!data.project && !data.id)) {
+      throw new Error((data as any)?.error || data?.message || 'Database failed to update portfolio project.');
+    }
+    return data;
   },
   toggleProjectPublish: async (
     id: number,
@@ -367,6 +375,17 @@ export const api = {
       throw new Error('Please write a genuine review with at least 10 characters.');
     }
 
+    // Helper to safely parse JSON without throwing DOCTYPE SyntaxErrors
+    const safeParseJson = async (response: Response) => {
+      const ct = response.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) return null;
+      try {
+        return await response.json();
+      } catch {
+        return null;
+      }
+    };
+
     // Try posting to primary /api/reviews/submit endpoint
     try {
       const res = await fetch(`${API_BASE}/reviews/submit`, {
@@ -374,33 +393,50 @@ export const api = {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(reviewData)
       });
-      const contentType = res.headers.get('content-type') || '';
-      if (res.ok && contentType.includes('application/json')) {
-        const data = await res.json();
+      
+      const data = await safeParseJson(res);
+      if (res.ok && data) {
         return {
           message: data.message || 'Thank you! Your client review has been submitted successfully and recorded for verification.',
           review_id: data.review_id || data.id
         };
       }
 
-      // If /submit returned 404 or HTML, try alternative /api/reviews endpoint
-      if (res.status === 404 || !contentType.includes('application/json')) {
-        const altRes = await fetch(`${API_BASE}/reviews`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(reviewData)
-        });
-        const altContentType = altRes.headers.get('content-type') || '';
-        if (altRes.ok && altContentType.includes('application/json')) {
-          const altData = await altRes.json();
-          return {
-            message: altData.message || 'Thank you! Your client review has been submitted successfully and recorded for verification.',
-            review_id: altData.review_id || altData.id
-          };
-        }
+      // If backend returned a clear validation or rate-limit error in JSON
+      if ((res.status === 400 || res.status === 422 || res.status === 429) && data?.error) {
+        throw new Error(data.error);
       }
-    } catch (networkErr) {
-      console.warn('Network API post failed, using reliable client-side persistence:', networkErr);
+
+      // If /submit returned 404 or non-JSON (e.g. static hosting SPA fallback), try alternative /api/reviews endpoint
+      const altRes = await fetch(`${API_BASE}/reviews`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reviewData)
+      });
+      const altData = await safeParseJson(altRes);
+      if (altRes.ok && altData) {
+        return {
+          message: altData.message || 'Thank you! Your client review has been submitted successfully and recorded for verification.',
+          review_id: altData.review_id || altData.id
+        };
+      }
+      if ((altRes.status === 400 || altRes.status === 422 || altRes.status === 429) && altData?.error) {
+        throw new Error(altData.error);
+      }
+    } catch (networkOrValErr: any) {
+      // Re-throw genuine user input validation errors so the user can correct them
+      const errMsg = networkOrValErr?.message || '';
+      if (
+        errMsg.includes('full name is required') ||
+        errMsg.includes('star rating') ||
+        errMsg.includes('at least 10 characters') ||
+        errMsg.includes('valid website') ||
+        errMsg.includes('Security challenge') ||
+        errMsg.includes('already been submitted recently')
+      ) {
+        throw networkOrValErr;
+      }
+      console.warn('Network API post failed or returned HTML, using reliable local persistence:', networkOrValErr);
     }
 
     // Reliable fallback: Record submission locally so review is never lost and user gets immediate confirmation

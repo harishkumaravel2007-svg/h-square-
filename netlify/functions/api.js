@@ -55,7 +55,7 @@ export const handler = async (event) => {
 
   try {
     // 1. Submit review (both /reviews/submit and /reviews)
-    if (event.httpMethod === 'POST' && (path === '/reviews/submit' || path === '/reviews')) {
+    if (event.httpMethod === 'POST' && (path === '/reviews/submit' || path === '/reviews' || path.endsWith('/reviews/submit') || path.endsWith('/reviews'))) {
       const data = JSON.parse(event.body || '{}');
       if (!data.reviewer_name || !data.reviewer_name.trim()) {
         return {
@@ -129,6 +129,18 @@ export const handler = async (event) => {
         body: JSON.stringify({
           success: true,
           projects: publishedInitialProjects
+        })
+      };
+    }
+
+    // Reject write operations on stateless Netlify fallback so admin never gets a false success
+    if (path.startsWith('/projects') || path.startsWith('/upload')) {
+      return {
+        statusCode: 503,
+        headers,
+        body: JSON.stringify({
+          success: false,
+          error: 'Persistent database backend is required for portfolio and upload operations. Please ensure VITE_API_URL points to the Render backend server.'
         })
       };
     }

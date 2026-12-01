@@ -217,24 +217,6 @@ export function initDatabase() {
     UPDATE reviews SET review_id = REPLACE(review_id, 'PIVO-REV', 'HSQ-REV') WHERE review_id LIKE 'PIVO-REV%';
     UPDATE reviews SET review_text = REPLACE(review_text, 'PIVO TECH', 'H SQUARE') WHERE review_text LIKE '%PIVO TECH%';
     UPDATE reviews SET review_text = REPLACE(review_text, 'Harish K and the PIVO TECH team', 'the H SQUARE team') WHERE review_text LIKE '%PIVO TECH%';
-    UPDATE reviews SET project_id = NULL WHERE project_id IN (
-      SELECT id FROM projects WHERE slug IN (
-        'nexus-corporate-portal',
-        'aura-commerce-platform',
-        'omniassist-intelligent-agent',
-        'sri-balaji-stationery',
-        'pulseops-portal',
-        'apex-flow-automator'
-      ) OR is_demo_concept = 1
-    );
-    DELETE FROM projects WHERE slug IN (
-      'nexus-corporate-portal',
-      'aura-commerce-platform',
-      'omniassist-intelligent-agent',
-      'sri-balaji-stationery',
-      'pulseops-portal',
-      'apex-flow-automator'
-    ) OR is_demo_concept = 1;
     UPDATE company_info SET business_name = 'H SQUARE' WHERE business_name LIKE '%PIVO%';
     UPDATE settings SET value = 'https://www.linkedin.com/in/harish-k-303480401/' WHERE key = 'linkedin_url';
     UPDATE settings SET value = 'H SQUARE | Build. Grow. Automate. | Digital Agency & IT Solutions' WHERE key = 'site_title';
