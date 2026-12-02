@@ -54,6 +54,20 @@ export const handler = async (event) => {
     .replace(/\/$/, '') || '/';
 
   try {
+    // 0. Health check probe on Netlify fallback
+    if (event.httpMethod === 'GET' && path === '/health') {
+      return {
+        statusCode: 503,
+        headers,
+        body: JSON.stringify({
+          status: 'degraded',
+          service: 'H SQUARE Netlify Fallback',
+          database: 'disconnected',
+          error: 'Frontend is hitting Netlify fallback instead of the persistent Render backend. Set VITE_API_URL in Netlify and redeploy.'
+        })
+      };
+    }
+
     // 1. Submit review (both /reviews/submit and /reviews)
     if (event.httpMethod === 'POST' && (path === '/reviews/submit' || path === '/reviews' || path.endsWith('/reviews/submit') || path.endsWith('/reviews'))) {
       const data = JSON.parse(event.body || '{}');

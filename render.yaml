@@ -3,7 +3,7 @@ services:
     name: h-square-backend
     runtime: node
     plan: starter
-    buildCommand: npm --prefix server install
+    buildCommand: npm install --workspace=server --omit=dev
     startCommand: npm --prefix server start
     healthCheckPath: /api/health
     disk:
@@ -13,6 +13,8 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: "22"
       - key: DATA_DIR
         value: /var/data
       - key: UPLOADS_DIR
