@@ -247,6 +247,19 @@ router.post('/', requireAdmin, (req, res) => {
 
   // Ensure unique slug
   const existingSlug = db.prepare('SELECT id FROM projects WHERE slug = ?').get(generatedSlug);
+  const existingDuplicate = db.prepare(`
+    SELECT id FROM projects
+    WHERE LOWER(name) = LOWER(?) AND COALESCE(LOWER(client_name), '') = LOWER(?)
+    LIMIT 1
+  `).get(name.trim(), client_name ? client_name.trim() : '');
+
+  if (existingDuplicate) {
+    return res.status(409).json({
+      success: false,
+      error: 'A project with this name for the same client already exists in the database.'
+    });
+  }
+
   if (existingSlug) {
     generatedSlug = `${generatedSlug}-${Date.now().toString().slice(-4)}`;
   }
@@ -485,15 +498,22 @@ router.patch('/:id/featured', requireAdmin, (req, res) => {
 router.delete('/:id', requireAdmin, (req, res) => {
   const { id } = req.params;
 
-  // Also unlink any reviews referencing this project
-  db.prepare('UPDATE reviews SET project_id = NULL WHERE project_id = ?').run(id);
+  try {
+    db.exec('BEGIN IMMEDIATE');
+    // Also unlink any reviews referencing this project
+    db.prepare('UPDATE reviews SET project_id = NULL WHERE project_id = ?').run(id);
 
-  const info = db.prepare('DELETE FROM projects WHERE id = ?').run(id);
-  if (info.changes === 0) {
-    return res.status(404).json({ success: false, error: 'Project not found.' });
+    const info = db.prepare('DELETE FROM projects WHERE id = ?').run(id);
+    if (info.changes === 0) {
+      db.exec('ROLLBACK');
+      return res.status(404).json({ success: false, error: 'Project not found.' });
+    }
+    db.exec('COMMIT');
+    res.json({ success: true, message: 'Project and review references deleted successfully.' });
+  } catch (err) {
+    try { db.exec('ROLLBACK'); } catch (_) {}
+    res.status(500).json({ success: false, error: err.message || 'Failed to delete project.' });
   }
-
-  res.json({ success: true, message: 'Project and review references deleted successfully.' });
 });
 
 export default router;

@@ -102,6 +102,11 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Ensure unmatched /api/* routes always return JSON 404 instead of SPA index.html
+app.use('/api', (req, res) => {
+  res.status(404).json({ success: false, error: `API endpoint not found: ${req.method} ${req.originalUrl}` });
+});
+
 // Production client serving (for unified deployments)
 const clientDistPath = path.resolve(__dirname, '../../client/dist');
 if (fs.existsSync(clientDistPath)) {

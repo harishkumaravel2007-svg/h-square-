@@ -57,6 +57,9 @@ async function parseResponse<T = any>(res: Response, fallbackMessage = 'Request 
   }
 
   if (!res.ok) {
+    if (res.status === 401) {
+      localStorage.removeItem('pivo_admin_token');
+    }
     throw new Error(data?.error || `${fallbackMessage} (Status ${res.status})`);
   }
 

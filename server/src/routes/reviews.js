@@ -331,6 +331,19 @@ router.post('/admin/add', requireAdmin, (req, res) => {
     }
   }
 
+  const existingDuplicate = db.prepare(`
+    SELECT id FROM reviews
+    WHERE LOWER(reviewer_name) = LOWER(?) AND review_text = ?
+    LIMIT 1
+  `).get(reviewer_name.trim(), review_text.trim());
+
+  if (existingDuplicate) {
+    return res.status(409).json({
+      success: false,
+      error: 'A client review with the exact same reviewer name and text already exists.'
+    });
+  }
+
   const now = new Date().toISOString();
   const reviewId = `HSQ-REV-${Date.now().toString().slice(-6)}`;
   const founderRespondedAt = founder_response && founder_response.trim() ? now : null;
