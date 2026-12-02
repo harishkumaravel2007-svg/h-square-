@@ -1,29 +1,30 @@
 import express from 'express';
-import { db } from '../db.js';
+import { supabase, parseJsonField } from '../supabase.js';
 import { requireAdmin } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-router.get('/', (req, res) => {
-  const company = db.prepare('SELECT * FROM company_info LIMIT 1').get();
+router.get('/', async (req, res) => {
+  const { data: company, error } = await supabase
+    .from('company_info')
+    .select('*')
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    return res.status(500).json({ error: error.message });
+  }
   if (!company) {
     return res.status(404).json({ error: 'Company details not configured.' });
   }
 
-  let values = [];
-  try {
-    values = JSON.parse(company.values_json || '[]');
-  } catch (e) {
-    values = [];
-  }
-
   res.json({
     ...company,
-    values
+    values: parseJsonField(company.values_json, [])
   });
 });
 
-router.put('/', requireAdmin, (req, res) => {
+router.put('/', requireAdmin, async (req, res) => {
   const {
     business_name,
     founder_name,
@@ -47,76 +48,50 @@ router.put('/', requireAdmin, (req, res) => {
     return res.status(400).json({ error: 'Essential business fields are required.' });
   }
 
-  const valuesJson = typeof values === 'string' ? values : JSON.stringify(values || []);
+  const valuesArr = parseJsonField(values, []);
   const now = new Date().toISOString();
 
-  const company = db.prepare('SELECT id FROM company_info LIMIT 1').get();
-  if (company) {
-    db.prepare(`
-      UPDATE company_info SET
-        business_name = ?,
-        founder_name = ?,
-        tagline = ?,
-        business_type = ?,
-        location = ?,
-        target_market = ?,
-        email = ?,
-        phone = ?,
-        whatsapp = ?,
-        website = ?,
-        instagram = ?,
-        linkedin = ?,
-        about_intro = ?,
-        mission = ?,
-        vision = ?,
-        values_json = ?,
-        updated_at = ?
-      WHERE id = ?
-    `).run(
-      business_name,
-      founder_name,
-      tagline,
-      business_type,
-      location,
-      target_market,
-      email,
-      phone,
-      whatsapp,
-      website,
-      instagram,
-      linkedin,
-      about_intro,
-      mission,
-      vision,
-      valuesJson,
-      now,
-      company.id
-    );
+  const { data: existing, error: fetchErr } = await supabase
+    .from('company_info')
+    .select('id')
+    .limit(1)
+    .maybeSingle();
+
+  if (fetchErr) {
+    return res.status(500).json({ error: fetchErr.message });
+  }
+
+  const payload = {
+    business_name,
+    founder_name,
+    tagline,
+    business_type,
+    location,
+    target_market,
+    email,
+    phone,
+    whatsapp,
+    website,
+    instagram,
+    linkedin,
+    about_intro,
+    mission,
+    vision,
+    values_json: valuesArr,
+    updated_at: now
+  };
+
+  if (existing) {
+    const { error: updErr } = await supabase
+      .from('company_info')
+      .update(payload)
+      .eq('id', existing.id);
+    if (updErr) return res.status(500).json({ error: updErr.message });
   } else {
-    db.prepare(`
-      INSERT INTO company_info (
-        business_name, founder_name, tagline, business_type, location, target_market,
-        email, phone, whatsapp, website, instagram, linkedin, about_intro, mission, vision, values_json, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
-      business_name,
-      founder_name,
-      tagline,
-      business_type,
-      location,
-      target_market,
-      email,
-      phone,
-      whatsapp,
-      website,
-      instagram,
-      linkedin,
-      about_intro,
-      mission,
-      vision,
-      valuesJson,
-      now
-    );
+    const { error: insErr } = await supabase
+      .from('company_info')
+      .insert(payload);
+    if (insErr) return res.status(500).json({ error: insErr.message });
   }
 
   res.json({ message: 'Company information updated successfully.' });

@@ -1,32 +1,12 @@
 import express from 'express';
 import multer from 'multer';
 import path from 'node:path';
-import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { supabase, STORAGE_BUCKET } from '../supabase.js';
 import { requireAdmin } from '../middleware/authMiddleware.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// Memory storage -> uploaded directly to Supabase Storage (no temporary local filesystem paths)
+const storage = multer.memoryStorage();
 
-const UPLOADS_DIR = process.env.UPLOADS_DIR || path.resolve(__dirname, '../../uploads');
-if (!fs.existsSync(UPLOADS_DIR)) {
-  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-}
-
-// Multer storage configuration
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, UPLOADS_DIR);
-  },
-  filename: function (req, file, cb) {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    const ext = path.extname(file.originalname).toLowerCase();
-    const cleanBase = path.basename(file.originalname, ext).replace(/[^a-zA-Z0-9_-]/g, '_');
-    cb(null, `${cleanBase}-${uniqueSuffix}${ext}`);
-  }
-});
-
-// File filter for safety
 const fileFilter = (req, file, cb) => {
   const allowedExtensions = ['.png', '.jpg', '.jpeg', '.svg', '.webp', '.pdf'];
   const allowedMimetypes = [
@@ -54,58 +34,94 @@ const upload = multer({
 
 const router = express.Router();
 
+async function uploadToSupabaseStorage(file) {
+  const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+  const ext = path.extname(file.originalname).toLowerCase();
+  const cleanBase = path.basename(file.originalname, ext).replace(/[^a-zA-Z0-9_-]/g, '_');
+  const filename = `${cleanBase}-${uniqueSuffix}${ext}`;
+  const objectPath = `uploads/${filename}`;
+
+  const { error } = await supabase.storage
+    .from(STORAGE_BUCKET)
+    .upload(objectPath, file.buffer, {
+      contentType: file.mimetype,
+      upsert: false
+    });
+
+  if (error) {
+    throw new Error(`Supabase Storage upload failed: ${error.message}`);
+  }
+
+  const { data: publicUrlData } = supabase.storage
+    .from(STORAGE_BUCKET)
+    .getPublicUrl(objectPath);
+
+  if (!publicUrlData?.publicUrl) {
+    throw new Error('Failed to generate public URL for uploaded asset.');
+  }
+
+  return {
+    url: publicUrlData.publicUrl,
+    filename,
+    storagePath: objectPath,
+    originalName: file.originalname,
+    size: file.size
+  };
+}
+
 // Single file upload
-router.post('/', requireAdmin, upload.single('file'), (req, res) => {
+router.post('/', requireAdmin, upload.single('file'), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ success: false, error: 'No file was uploaded.' });
   }
 
-  const fileUrl = `/uploads/${req.file.filename}`;
-  res.json({
-    success: true,
-    message: 'File uploaded successfully.',
-    url: fileUrl,
-    filename: req.file.filename,
-    originalName: req.file.originalname,
-    size: req.file.size
-  });
+  try {
+    const uploaded = await uploadToSupabaseStorage(req.file);
+    res.json({
+      success: true,
+      message: 'File uploaded to Supabase Storage successfully.',
+      ...uploaded
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
 });
 
-// Multiple files upload (e.g. project screenshots and gallery images)
-router.post('/multiple', requireAdmin, upload.array('files', 10), (req, res) => {
+// Multiple files upload
+router.post('/multiple', requireAdmin, upload.array('files', 10), async (req, res) => {
   if (!req.files || req.files.length === 0) {
     return res.status(400).json({ success: false, error: 'No files were uploaded.' });
   }
 
-  const uploadedFiles = req.files.map(f => ({
-    url: `/uploads/${f.filename}`,
-    filename: f.filename,
-    originalName: f.originalname,
-    size: f.size
-  }));
-
-  res.json({
-    success: true,
-    message: `${uploadedFiles.length} files uploaded successfully.`,
-    files: uploadedFiles
-  });
+  try {
+    const uploadedFiles = await Promise.all(req.files.map(uploadToSupabaseStorage));
+    res.json({
+      success: true,
+      message: `${uploadedFiles.length} files uploaded to Supabase Storage successfully.`,
+      files: uploadedFiles
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
 });
 
-// Delete uploaded image with path traversal protection
-router.delete('/:filename', requireAdmin, (req, res) => {
+// Delete uploaded image from Supabase Storage
+router.delete('/:filename', requireAdmin, async (req, res) => {
   const safeFilename = path.basename(req.params.filename);
-  const filePath = path.join(UPLOADS_DIR, safeFilename);
+  const objectPath = `uploads/${safeFilename}`;
 
-  if (!fs.existsSync(filePath)) {
-    return res.status(404).json({ success: false, error: 'File not found.' });
+  const { data, error } = await supabase.storage
+    .from(STORAGE_BUCKET)
+    .remove([objectPath]);
+
+  if (error) {
+    return res.status(500).json({ success: false, error: `Failed to delete file from Supabase Storage: ${error.message}` });
+  }
+  if (!data || data.length === 0) {
+    return res.status(404).json({ success: false, error: 'File not found in storage.' });
   }
 
-  try {
-    fs.unlinkSync(filePath);
-    res.json({ success: true, message: 'File deleted successfully.' });
-  } catch (err) {
-    res.status(500).json({ success: false, error: 'Failed to delete file from storage.' });
-  }
+  res.json({ success: true, message: 'File deleted from Supabase Storage successfully.' });
 });
 
 export default router;

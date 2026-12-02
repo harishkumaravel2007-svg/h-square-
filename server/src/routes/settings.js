@@ -1,29 +1,39 @@
 import express from 'express';
-import { db } from '../db.js';
+import { supabase } from '../supabase.js';
 import { requireAdmin } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-router.get('/', (req, res) => {
-  const rows = db.prepare('SELECT key, value, description FROM settings').all();
+router.get('/', async (req, res) => {
+  const { data: rows, error } = await supabase
+    .from('settings')
+    .select('key, value, description');
+
+  if (error) {
+    return res.status(500).json({ error: error.message });
+  }
+
   const settingsObj = {};
-  for (const r of rows) {
+  for (const r of rows || []) {
     settingsObj[r.key] = r.value;
   }
   res.json({ settings: settingsObj });
 });
 
-router.put('/', requireAdmin, (req, res) => {
-  const settings = req.body; // Key-value map
+router.put('/', requireAdmin, async (req, res) => {
+  const settings = req.body || {};
+  const entries = Object.entries(settings).map(([key, value]) => ({
+    key,
+    value: String(value)
+  }));
 
-  const updateStmt = db.prepare(`
-    INSERT INTO settings (key, value)
-    VALUES (?, ?)
-    ON CONFLICT(key) DO UPDATE SET value = excluded.value
-  `);
-
-  for (const [k, v] of Object.entries(settings)) {
-    updateStmt.run(k, String(v));
+  if (entries.length > 0) {
+    const { error } = await supabase
+      .from('settings')
+      .upsert(entries, { onConflict: 'key' });
+    if (error) {
+      return res.status(500).json({ error: error.message });
+    }
   }
 
   res.json({ message: 'Website settings updated successfully.' });

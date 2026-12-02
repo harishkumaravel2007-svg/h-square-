@@ -65,6 +65,7 @@ CREATE TABLE IF NOT EXISTS public.services (
   description TEXT NOT NULL,
   features_json JSONB NOT NULL DEFAULT '[]'::jsonb,
   benefits_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  images_json JSONB NOT NULL DEFAULT '[]'::jsonb,
   icon_name TEXT NOT NULL,
   sort_order INTEGER NOT NULL DEFAULT 0,
   is_active SMALLINT NOT NULL DEFAULT 1,

@@ -1,15 +1,21 @@
 import express from 'express';
-import { db } from '../db.js';
+import { supabase } from '../supabase.js';
 import { requireAdmin } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-router.get('/', (req, res) => {
-  const achievements = db.prepare('SELECT * FROM achievements ORDER BY sort_order ASC, id DESC').all();
-  res.json({ achievements });
+router.get('/', async (req, res) => {
+  const { data, error } = await supabase
+    .from('achievements')
+    .select('*')
+    .order('sort_order', { ascending: true })
+    .order('id', { ascending: false });
+
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ achievements: data || [] });
 });
 
-router.post('/', requireAdmin, (req, res) => {
+router.post('/', requireAdmin, async (req, res) => {
   const { title, category, description, issuer_or_organization, date_awarded, document_url, sort_order } = req.body;
 
   if (!title || !description) {
@@ -17,61 +23,63 @@ router.post('/', requireAdmin, (req, res) => {
   }
 
   const now = new Date().toISOString();
-  const info = db.prepare(`
-    INSERT INTO achievements (title, category, description, issuer_or_organization, date_awarded, document_url, sort_order, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(
-    title,
-    category || 'Recognition',
-    description,
-    issuer_or_organization || '',
-    date_awarded || '',
-    document_url || '',
-    Number(sort_order) || 0,
-    now
-  );
+  const { data, error } = await supabase
+    .from('achievements')
+    .insert({
+      title,
+      category: category || 'Recognition',
+      description,
+      issuer_or_organization: issuer_or_organization || '',
+      date_awarded: date_awarded || '',
+      document_url: document_url || '',
+      sort_order: Number(sort_order) || 0,
+      created_at: now
+    })
+    .select('id')
+    .single();
 
-  res.status(201).json({ message: 'Achievement created successfully.', id: info.lastInsertRowid });
+  if (error) return res.status(500).json({ error: error.message });
+  res.status(201).json({ message: 'Achievement created successfully.', id: data.id });
 });
 
-router.put('/:id', requireAdmin, (req, res) => {
+router.put('/:id', requireAdmin, async (req, res) => {
   const { id } = req.params;
   const { title, category, description, issuer_or_organization, date_awarded, document_url, sort_order } = req.body;
 
-  const info = db.prepare(`
-    UPDATE achievements SET
-      title = COALESCE(?, title),
-      category = COALESCE(?, category),
-      description = COALESCE(?, description),
-      issuer_or_organization = COALESCE(?, issuer_or_organization),
-      date_awarded = COALESCE(?, date_awarded),
-      document_url = COALESCE(?, document_url),
-      sort_order = COALESCE(?, sort_order)
-    WHERE id = ?
-  `).run(
-    title,
-    category,
-    description,
-    issuer_or_organization,
-    date_awarded,
-    document_url,
-    sort_order !== undefined ? Number(sort_order) : null,
-    id
-  );
+  const updates = {};
+  if (title !== undefined) updates.title = title;
+  if (category !== undefined) updates.category = category;
+  if (description !== undefined) updates.description = description;
+  if (issuer_or_organization !== undefined) updates.issuer_or_organization = issuer_or_organization;
+  if (date_awarded !== undefined) updates.date_awarded = date_awarded;
+  if (document_url !== undefined) updates.document_url = document_url;
+  if (sort_order !== undefined) updates.sort_order = Number(sort_order);
 
-  if (info.changes === 0) {
-    return res.status(404).json({ error: 'Achievement not found.' });
-  }
+  const { data, error } = await supabase
+    .from('achievements')
+    .update(updates)
+    .eq('id', id)
+    .select('id')
+    .maybeSingle();
+
+  if (error) return res.status(500).json({ error: error.message });
+  if (!data) return res.status(404).json({ error: 'Achievement not found.' });
 
   res.json({ message: 'Achievement updated successfully.' });
 });
 
-router.delete('/:id', requireAdmin, (req, res) => {
+router.delete('/:id', requireAdmin, async (req, res) => {
   const { id } = req.params;
-  const info = db.prepare('DELETE FROM achievements WHERE id = ?').run(id);
-  if (info.changes === 0) {
-    return res.status(404).json({ error: 'Achievement not found.' });
-  }
+  const { data, error } = await supabase
+    .from('achievements')
+    .delete()
+    .eq('id', id)
+    .select('id')
+    .maybeSingle();
+
+  if (error) return res.status(500).json({ error: error.message });
+  if (!data) return res.status(404).json({ error: 'Achievement not found.' });
+
   res.json({ message: 'Achievement deleted successfully.' });
 });
 

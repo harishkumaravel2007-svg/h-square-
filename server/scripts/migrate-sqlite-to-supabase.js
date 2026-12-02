@@ -14,10 +14,11 @@ import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import dotenv from 'dotenv';
 
-dotenv.config();
-
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
+dotenv.config();
 
 const DATA_DIR = process.env.DATA_DIR || path.resolve(__dirname, '../data');
 const DB_PATH = path.join(DATA_DIR, 'pivotech.db');
@@ -46,6 +47,7 @@ const JSONB_COLUMNS = new Set([
   'areas_of_expertise_json',
   'features_json',
   'benefits_json',
+  'images_json',
   'technologies_json',
   'screenshots_json'
 ]);
@@ -59,6 +61,8 @@ function normalizeRow(row) {
       } catch {
         out[k] = [];
       }
+    } else if (k === 'updated_at' && !v) {
+      out[k] = row.created_at || new Date().toISOString();
     } else {
       out[k] = v;
     }

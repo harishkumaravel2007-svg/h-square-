@@ -20,6 +20,7 @@ server/data/*.db-journal
 server/data/*.db-wal
 server/data/*.db-shm
 server/backups/
+supabase/.temp/
 
 # Server dynamic uploads (keep directory with .gitkeep)
 server/uploads/*

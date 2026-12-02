@@ -1,116 +1,121 @@
 import express from 'express';
-import { db } from '../db.js';
+import { supabase, parseJsonField } from '../supabase.js';
 import { requireAdmin } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-router.get('/', (req, res) => {
-  const services = db.prepare('SELECT * FROM services WHERE is_active = 1 ORDER BY sort_order ASC, id ASC').all();
-  const parsed = services.map(s => ({
+function formatService(s) {
+  return {
     ...s,
-    features: JSON.parse(s.features_json || '[]'),
-    benefits: JSON.parse(s.benefits_json || '[]'),
-    images: JSON.parse(s.images_json || '[]')
-  }));
-  res.json({ services: parsed });
+    features: parseJsonField(s.features_json, []),
+    benefits: parseJsonField(s.benefits_json, []),
+    images: parseJsonField(s.images_json, [])
+  };
+}
+
+router.get('/', async (req, res) => {
+  const { data, error } = await supabase
+    .from('services')
+    .select('*')
+    .eq('is_active', 1)
+    .order('sort_order', { ascending: true })
+    .order('id', { ascending: true });
+
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ services: (data || []).map(formatService) });
 });
 
-router.get('/all', requireAdmin, (req, res) => {
-  const services = db.prepare('SELECT * FROM services ORDER BY sort_order ASC, id ASC').all();
-  const parsed = services.map(s => ({
-    ...s,
-    features: JSON.parse(s.features_json || '[]'),
-    benefits: JSON.parse(s.benefits_json || '[]'),
-    images: JSON.parse(s.images_json || '[]')
-  }));
-  res.json({ services: parsed });
+router.get('/all', requireAdmin, async (req, res) => {
+  const { data, error } = await supabase
+    .from('services')
+    .select('*')
+    .order('sort_order', { ascending: true })
+    .order('id', { ascending: true });
+
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ services: (data || []).map(formatService) });
 });
 
-router.post('/', requireAdmin, (req, res) => {
-  const { slug, category, title, summary, description, features, benefits, icon_name, sort_order } = req.body;
+router.post('/', requireAdmin, async (req, res) => {
+  const { slug, category, title, summary, description, features, benefits, images, icon_name, sort_order } = req.body;
 
   if (!title || !category || !summary || !description) {
     return res.status(400).json({ error: 'Title, category, summary, and description are required.' });
   }
 
   const finalSlug = slug || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-  const featuresJson = typeof features === 'string' ? features : JSON.stringify(features || []);
-  const benefitsJson = typeof benefits === 'string' ? benefits : JSON.stringify(benefits || []);
   const now = new Date().toISOString();
 
-  try {
-    const info = db.prepare(`
-      INSERT INTO services (slug, category, title, summary, description, features_json, benefits_json, icon_name, sort_order, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
-      finalSlug,
+  const { data, error } = await supabase
+    .from('services')
+    .insert({
+      slug: finalSlug,
       category,
       title,
       summary,
       description,
-      featuresJson,
-      benefitsJson,
-      icon_name || 'Layers',
-      Number(sort_order) || 0,
-      now
-    );
+      features_json: parseJsonField(features, []),
+      benefits_json: parseJsonField(benefits, []),
+      images_json: parseJsonField(images, []),
+      icon_name: icon_name || 'Layers',
+      sort_order: Number(sort_order) || 0,
+      created_at: now
+    })
+    .select('id')
+    .single();
 
-    res.status(201).json({ message: 'Service created successfully.', id: info.lastInsertRowid });
-  } catch (err) {
-    if (err.message && err.message.includes('UNIQUE')) {
+  if (error) {
+    if (error.code === '23505') {
       return res.status(400).json({ error: 'A service with this slug already exists.' });
     }
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: error.message });
   }
+
+  res.status(201).json({ message: 'Service created successfully.', id: data.id });
 });
 
-router.put('/:id', requireAdmin, (req, res) => {
+router.put('/:id', requireAdmin, async (req, res) => {
   const { id } = req.params;
-  const { slug, category, title, summary, description, features, benefits, icon_name, sort_order, is_active } = req.body;
+  const { slug, category, title, summary, description, features, benefits, images, icon_name, sort_order, is_active } = req.body;
 
-  const featuresJson = typeof features === 'string' ? features : JSON.stringify(features || []);
-  const benefitsJson = typeof benefits === 'string' ? benefits : JSON.stringify(benefits || []);
+  const updates = {};
+  if (slug !== undefined) updates.slug = slug;
+  if (category !== undefined) updates.category = category;
+  if (title !== undefined) updates.title = title;
+  if (summary !== undefined) updates.summary = summary;
+  if (description !== undefined) updates.description = description;
+  if (features !== undefined) updates.features_json = parseJsonField(features, []);
+  if (benefits !== undefined) updates.benefits_json = parseJsonField(benefits, []);
+  if (images !== undefined) updates.images_json = parseJsonField(images, []);
+  if (icon_name !== undefined) updates.icon_name = icon_name;
+  if (sort_order !== undefined) updates.sort_order = Number(sort_order);
+  if (is_active !== undefined) updates.is_active = Number(is_active);
 
-  const info = db.prepare(`
-    UPDATE services SET
-      slug = COALESCE(?, slug),
-      category = COALESCE(?, category),
-      title = COALESCE(?, title),
-      summary = COALESCE(?, summary),
-      description = COALESCE(?, description),
-      features_json = ?,
-      benefits_json = ?,
-      icon_name = COALESCE(?, icon_name),
-      sort_order = COALESCE(?, sort_order),
-      is_active = COALESCE(?, is_active)
-    WHERE id = ?
-  `).run(
-    slug,
-    category,
-    title,
-    summary,
-    description,
-    featuresJson,
-    benefitsJson,
-    icon_name,
-    sort_order !== undefined ? Number(sort_order) : null,
-    is_active !== undefined ? Number(is_active) : null,
-    id
-  );
+  const { data, error } = await supabase
+    .from('services')
+    .update(updates)
+    .eq('id', id)
+    .select('id')
+    .maybeSingle();
 
-  if (info.changes === 0) {
-    return res.status(404).json({ error: 'Service not found.' });
-  }
+  if (error) return res.status(500).json({ error: error.message });
+  if (!data) return res.status(404).json({ error: 'Service not found.' });
 
   res.json({ message: 'Service updated successfully.' });
 });
 
-router.delete('/:id', requireAdmin, (req, res) => {
+router.delete('/:id', requireAdmin, async (req, res) => {
   const { id } = req.params;
-  const info = db.prepare('DELETE FROM services WHERE id = ?').run(id);
-  if (info.changes === 0) {
-    return res.status(404).json({ error: 'Service not found.' });
-  }
+  const { data, error } = await supabase
+    .from('services')
+    .delete()
+    .eq('id', id)
+    .select('id')
+    .maybeSingle();
+
+  if (error) return res.status(500).json({ error: error.message });
+  if (!data) return res.status(404).json({ error: 'Service not found.' });
+
   res.json({ message: 'Service deleted successfully.' });
 });
 

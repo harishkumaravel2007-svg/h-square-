@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 
-import { initDatabase, db, DATA_DIR, IS_PERSISTENT_DISK } from './db.js';
+import { checkDatabaseHealth, STORAGE_BUCKET } from './supabase.js';
 import authRoutes from './routes/auth.js';
 import companyRoutes from './routes/company.js';
 import founderRoutes from './routes/founder.js';
@@ -24,8 +24,8 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Initialize SQLite database
-initDatabase();
+// Primary Database: Supabase PostgreSQL + Supabase Storage
+console.log(`[Database] Using Supabase PostgreSQL & Storage bucket: ${STORAGE_BUCKET}`);
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -53,12 +53,11 @@ app.use(cors(corsOptions));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Static uploads directory (supports persistent volume mounts)
-const uploadsDir = process.env.UPLOADS_DIR || (IS_PERSISTENT_DISK ? path.join(DATA_DIR, 'uploads') : path.resolve(__dirname, '../uploads'));
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
+// Legacy static uploads directory fallback (new uploads go directly to Supabase Storage)
+const uploadsDir = process.env.UPLOADS_DIR || path.resolve(__dirname, '../uploads');
+if (fs.existsSync(uploadsDir)) {
+  app.use('/uploads', express.static(uploadsDir));
 }
-app.use('/uploads', express.static(uploadsDir));
 
 // SEO routes (sitemap.xml and robots.txt)
 app.use('/', seoRoutes);
@@ -76,16 +75,16 @@ app.use('/api/enquiries', enquiriesRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/upload', uploadRoutes);
 
-// Health check with active SQLite database readiness probe
-app.get('/api/health', (req, res) => {
+// Health check with active Supabase PostgreSQL readiness probe
+app.get('/api/health', async (req, res) => {
   let dbStatus = 'disconnected';
+  let dbError = null;
   try {
-    const result = db.prepare('SELECT 1 as ok').get();
-    if (result && result.ok === 1) {
-      dbStatus = 'connected';
-    }
+    await checkDatabaseHealth();
+    dbStatus = 'connected';
   } catch (err) {
     dbStatus = 'error';
+    dbError = err?.message || 'Database health check failed';
   }
 
   const isHealthy = dbStatus === 'connected';
@@ -95,8 +94,11 @@ app.get('/api/health', (req, res) => {
     business: 'H SQUARE',
     tagline: 'Build. Grow. Automate.',
     database: dbStatus,
-    persistent_storage: IS_PERSISTENT_DISK,
-    storage_mode: IS_PERSISTENT_DISK ? 'persistent_disk' : 'ephemeral_local',
+    provider: 'supabase_postgres',
+    storage_bucket: STORAGE_BUCKET,
+    persistent_storage: isHealthy,
+    storage_mode: 'supabase_postgres_and_storage',
+    ...(dbError ? { error: dbError } : {}),
     uptime_seconds: Math.floor(process.uptime()),
     timestamp: new Date().toISOString()
   });
@@ -139,13 +141,6 @@ function gracefulShutdown(signal) {
   console.log(`[Server] Received ${signal}. Initiating graceful shutdown...`);
   server.close(() => {
     console.log('[Server] HTTP server closed.');
-    try {
-      db.exec('PRAGMA wal_checkpoint(TRUNCATE);');
-      db.close();
-      console.log('[Database] SQLite WAL checkpointed and connection closed.');
-    } catch (e) {
-      console.error('[Database] Error closing SQLite connection:', e);
-    }
     process.exit(0);
   });
 
