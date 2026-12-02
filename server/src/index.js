@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 
-import { initDatabase, db } from './db.js';
+import { initDatabase, db, DATA_DIR, IS_PERSISTENT_DISK } from './db.js';
 import authRoutes from './routes/auth.js';
 import companyRoutes from './routes/company.js';
 import founderRoutes from './routes/founder.js';
@@ -54,7 +54,7 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Static uploads directory (supports persistent volume mounts)
-const uploadsDir = process.env.UPLOADS_DIR || path.resolve(__dirname, '../uploads');
+const uploadsDir = process.env.UPLOADS_DIR || (IS_PERSISTENT_DISK ? path.join(DATA_DIR, 'uploads') : path.resolve(__dirname, '../uploads'));
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
@@ -95,6 +95,8 @@ app.get('/api/health', (req, res) => {
     business: 'H SQUARE',
     tagline: 'Build. Grow. Automate.',
     database: dbStatus,
+    persistent_storage: IS_PERSISTENT_DISK,
+    storage_mode: IS_PERSISTENT_DISK ? 'persistent_disk' : 'ephemeral_local',
     uptime_seconds: Math.floor(process.uptime()),
     timestamp: new Date().toISOString()
   });
@@ -133,8 +135,9 @@ function gracefulShutdown(signal) {
   server.close(() => {
     console.log('[Server] HTTP server closed.');
     try {
+      db.exec('PRAGMA wal_checkpoint(TRUNCATE);');
       db.close();
-      console.log('[Database] SQLite database connection closed.');
+      console.log('[Database] SQLite WAL checkpointed and connection closed.');
     } catch (e) {
       console.error('[Database] Error closing SQLite connection:', e);
     }

@@ -7,13 +7,33 @@ import bcrypt from 'bcryptjs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const DATA_DIR = process.env.DATA_DIR || path.resolve(__dirname, '../data');
+const DEFAULT_RENDER_DISK = '/var/data';
+const hasRenderDisk = fs.existsSync(DEFAULT_RENDER_DISK);
+
+export const DATA_DIR = process.env.DATA_DIR || (hasRenderDisk ? DEFAULT_RENDER_DISK : path.resolve(__dirname, '../data'));
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
-const DB_PATH = path.join(DATA_DIR, 'pivotech.db');
+export const IS_PERSISTENT_DISK = Boolean(process.env.DATA_DIR || hasRenderDisk);
+export const DB_PATH = path.join(DATA_DIR, 'pivotech.db');
+
+if (process.env.NODE_ENV === 'production' && !IS_PERSISTENT_DISK) {
+  console.warn(
+    `[Database WARNING] Running in production without DATA_DIR or ${DEFAULT_RENDER_DISK} persistent disk mount. ` +
+    `SQLite data at "${DB_PATH}" will be lost when the container restarts or spins down!`
+  );
+} else {
+  console.log(`[Database] Using SQLite path: ${DB_PATH} (persistent=${IS_PERSISTENT_DISK})`);
+}
+
 export const db = new DatabaseSync(DB_PATH);
+db.exec(`
+  PRAGMA journal_mode = WAL;
+  PRAGMA synchronous = NORMAL;
+  PRAGMA busy_timeout = 5000;
+  PRAGMA foreign_keys = ON;
+`);
 
 // Initialize Tables and default records
 export function initDatabase() {

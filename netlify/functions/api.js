@@ -133,14 +133,20 @@ export const handler = async (event) => {
       };
     }
 
-    // Reject write operations on stateless Netlify fallback so admin never gets a false success
-    if (path.startsWith('/projects') || path.startsWith('/upload')) {
+    // Reject admin & write operations on stateless Netlify fallback so admin never gets a false success
+    if (
+      path.startsWith('/projects') ||
+      path.startsWith('/upload') ||
+      path.startsWith('/auth') ||
+      path.includes('/admin') ||
+      ['POST', 'PUT', 'PATCH', 'DELETE'].includes(event.httpMethod)
+    ) {
       return {
         statusCode: 503,
         headers,
         body: JSON.stringify({
           success: false,
-          error: 'Persistent database backend is required for portfolio and upload operations. Please ensure VITE_API_URL points to the Render backend server.'
+          error: 'Persistent database backend is required for admin and write operations. Please ensure VITE_API_URL points to the Render backend server.'
         })
       };
     }

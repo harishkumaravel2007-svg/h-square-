@@ -49,8 +49,8 @@ export const AdminLogin: React.FC = () => {
     e.preventDefault();
     setError(null);
 
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters long for production security.');
+    if (password.length < 4) {
+      setError('Password must be at least 4 characters long.');
       return;
     }
 

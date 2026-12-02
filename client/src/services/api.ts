@@ -477,58 +477,19 @@ export const api = {
     reviews: Review[];
     summary: { total: number; pending: number; approved: number; rejected: number; average: number };
   }> => {
-    let reviewsList: Review[] = [];
-    let summaryData = { total: 0, pending: 0, approved: 0, rejected: 0, average: 5.0 };
+    const query = new URLSearchParams();
+    if (params?.status && params.status !== 'all') query.set('status', params.status);
+    if (params?.project_id && params.project_id !== 'all') query.set('project_id', String(params.project_id));
+    if (params?.q) query.set('q', params.q);
+    const qs = query.toString() ? `?${query.toString()}` : '';
 
-    try {
-      const query = new URLSearchParams();
-      if (params?.status && params.status !== 'all') query.set('status', params.status);
-      if (params?.project_id && params.project_id !== 'all') query.set('project_id', String(params.project_id));
-      if (params?.q) query.set('q', params.q);
-      const qs = query.toString() ? `?${query.toString()}` : '';
-
-      const res = await fetch(`${API_BASE}/reviews/admin/all${qs}`, {
-        headers: getAuthHeaders()
-      });
-      const data = await parseResponse<any>(res, 'Failed to fetch reviews for admin');
-      if (data && Array.isArray(data.reviews)) {
-        reviewsList = data.reviews;
-        if (data.summary) summaryData = data.summary;
-      }
-    } catch (err) {
-      console.warn('Backend admin reviews fetch failed, attempting fallback to public reviews:', err);
-      try {
-        const pub = await api.getReviews();
-        reviewsList = pub.reviews;
-        summaryData = {
-          total: pub.reviews.length,
-          pending: 0,
-          approved: pub.reviews.length,
-          rejected: 0,
-          average: pub.stats.average
-        };
-      } catch (e) {}
-    }
-
-    // Merge any locally submitted reviews
-    try {
-      const stored = localStorage.getItem('h_square_submitted_reviews');
-      if (stored) {
-        const localList: Review[] = JSON.parse(stored);
-        for (const lr of localList) {
-          if (!reviewsList.some(r => r.review_id === lr.review_id || (r.reviewer_name === lr.reviewer_name && r.review_text === lr.review_text))) {
-            reviewsList.unshift(lr);
-            summaryData.total += 1;
-            if (lr.status === 'pending') summaryData.pending += 1;
-            else if (lr.status === 'approved') summaryData.approved += 1;
-          }
-        }
-      }
-    } catch (e) {}
-
+    const res = await fetch(`${API_BASE}/reviews/admin/all${qs}`, {
+      headers: getAuthHeaders()
+    });
+    const data = await parseResponse<any>(res, 'Failed to fetch reviews for admin');
     return {
-      reviews: reviewsList,
-      summary: summaryData
+      reviews: Array.isArray(data?.reviews) ? data.reviews : [],
+      summary: data?.summary || { total: 0, pending: 0, approved: 0, rejected: 0, average: 5.0 }
     };
   },
   adminAddClientReview: async (reviewData: Partial<Review>): Promise<{ message: string; review: Review }> => {
@@ -537,7 +498,11 @@ export const api = {
       headers: getAuthHeaders(),
       body: JSON.stringify(reviewData)
     });
-    return parseResponse<{ message: string; review: Review }>(res, 'Failed to add client review');
+    const data = await parseResponse<{ message: string; review: Review }>(res, 'Failed to add client review');
+    if (!data?.review?.id) {
+      throw new Error((data as any)?.error || 'Database failed to confirm saved client review ID.');
+    }
+    return data;
   },
   adminUpdateClientReview: async (id: number, reviewData: Partial<Review>): Promise<{ message: string; review: Review }> => {
     const res = await fetch(`${API_BASE}/reviews/admin/${id}`, {
@@ -545,7 +510,11 @@ export const api = {
       headers: getAuthHeaders(),
       body: JSON.stringify(reviewData)
     });
-    return parseResponse<{ message: string; review: Review }>(res, 'Failed to update client review');
+    const data = await parseResponse<{ message: string; review: Review }>(res, 'Failed to update client review');
+    if (!data?.review?.id) {
+      throw new Error((data as any)?.error || 'Database failed to confirm updated client review.');
+    }
+    return data;
   },
   linkReviewToProject: async (
     reviewId: number,
