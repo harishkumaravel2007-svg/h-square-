@@ -97,7 +97,7 @@ app.get('/api/health', async (req, res) => {
     provider: 'supabase_postgres',
     storage_bucket: STORAGE_BUCKET,
     persistent_storage: isHealthy,
-    storage_mode: 'supabase_postgres_and_storage',
+    storage_mode: 'supabase_postgres',
     ...(dbError ? { error: dbError } : {}),
     uptime_seconds: Math.floor(process.uptime()),
     timestamp: new Date().toISOString()
