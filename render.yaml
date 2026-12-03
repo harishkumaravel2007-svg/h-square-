@@ -2,7 +2,7 @@ services:
   - type: web
     name: h-square-backend
     runtime: node
-    buildCommand: npm install --workspace=server --omit=dev
+    buildCommand: npm install --include=dev && npm run build
     startCommand: npm --prefix server start
     healthCheckPath: /api/health
     envVars:
