@@ -281,78 +281,8 @@ export const api = {
 
   // Reviews & Client Showcase
   getReviews: async (): Promise<{ reviews: Review[]; stats: ReviewStats }> => {
-    try {
-      const res = await fetch(`${API_BASE}/reviews`);
-      const data = await parseResponse<{ reviews: Review[]; stats: ReviewStats }>(res, 'Failed to fetch reviews');
-      
-      // Merge any locally approved reviews if present
-      try {
-        const stored = localStorage.getItem('h_square_submitted_reviews');
-        if (stored) {
-          const locals: Review[] = JSON.parse(stored);
-          const approvedLocals = locals.filter(r => r.status === 'approved' && r.is_visible === 1);
-          for (const al of approvedLocals) {
-            if (!data.reviews.some(r => r.review_id === al.review_id)) {
-              data.reviews.unshift(al);
-              data.stats.total += 1;
-            }
-          }
-        }
-      } catch (e) {}
-
-      return data;
-    } catch (err: any) {
-      // Graceful offline/static hosting fallback
-      const initialReviews: Review[] = [
-        {
-          id: 1,
-          review_id: 'HSQ-REV-BALAJI',
-          reviewer_name: 'Balaji K',
-          business_name: 'Sri Balaji Stationery',
-          location: 'Chennai, Tamil Nadu',
-          project_name: 'Corporate Website',
-          project_description: 'Modern corporate website and digital catalog.',
-          rating: 5,
-          review_text: 'H SQUARE built our website for Sri Balaji Stationery in Sowcarpet, Chennai. Their communication was clear throughout the project, and they delivered a clean, functional site on time. Highly recommend the H SQUARE team!',
-          website_url: 'https://sri-balaji-stationery.com',
-          status: 'approved',
-          is_visible: 1,
-          is_verified: 1,
-          founder_response: 'Thank you for your trust! It was a pleasure building the digital presence for Sri Balaji Stationery.',
-          founder_responded_at: new Date().toISOString(),
-          created_at: new Date().toISOString()
-        }
-      ];
-
-      // Include locally approved reviews if available
-      try {
-        const stored = localStorage.getItem('h_square_submitted_reviews');
-        if (stored) {
-          const locals: Review[] = JSON.parse(stored);
-          const approvedLocals = locals.filter(r => r.status === 'approved' && r.is_visible === 1);
-          for (const al of approvedLocals) {
-            if (!initialReviews.some(r => r.review_id === al.review_id)) {
-              initialReviews.unshift(al);
-            }
-          }
-        }
-      } catch (e) {}
-
-      return {
-        reviews: initialReviews,
-        stats: {
-          total: initialReviews.length,
-          average: 5.0,
-          distribution: {
-            5: initialReviews.length,
-            4: 0,
-            3: 0,
-            2: 0,
-            1: 0
-          }
-        }
-      };
-    }
+    const res = await fetch(`${API_BASE}/reviews`);
+    return parseResponse<{ reviews: Review[]; stats: ReviewStats }>(res, 'Failed to fetch reviews');
   },
   submitReview: async (reviewData: {
     reviewer_name: string;
@@ -378,98 +308,36 @@ export const api = {
       throw new Error('Please write a genuine review with at least 10 characters.');
     }
 
-    // Helper to safely parse JSON without throwing DOCTYPE SyntaxErrors
-    const safeParseJson = async (response: Response) => {
-      const ct = response.headers.get('content-type') || '';
-      if (!ct.includes('application/json')) return null;
-      try {
-        return await response.json();
-      } catch {
-        return null;
-      }
-    };
-
     // Try posting to primary /api/reviews/submit endpoint
-    try {
-      const res = await fetch(`${API_BASE}/reviews/submit`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(reviewData)
-      });
-      
-      const data = await safeParseJson(res);
-      if (res.ok && data) {
-        return {
-          message: data.message || 'Thank you! Your client review has been submitted successfully and recorded for verification.',
-          review_id: data.review_id || data.id
-        };
-      }
+    const res = await fetch(`${API_BASE}/reviews/submit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(reviewData)
+    });
 
-      // If backend returned a clear validation or rate-limit error in JSON
-      if ((res.status === 400 || res.status === 422 || res.status === 429) && data?.error) {
-        throw new Error(data.error);
-      }
-
-      // If /submit returned 404 or non-JSON (e.g. static hosting SPA fallback), try alternative /api/reviews endpoint
+    if (res.status === 404) {
       const altRes = await fetch(`${API_BASE}/reviews`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(reviewData)
       });
-      const altData = await safeParseJson(altRes);
-      if (altRes.ok && altData) {
-        return {
-          message: altData.message || 'Thank you! Your client review has been submitted successfully and recorded for verification.',
-          review_id: altData.review_id || altData.id
-        };
-      }
-      if ((altRes.status === 400 || altRes.status === 422 || altRes.status === 429) && altData?.error) {
-        throw new Error(altData.error);
-      }
-    } catch (networkOrValErr: any) {
-      // Re-throw genuine user input validation errors so the user can correct them
-      const errMsg = networkOrValErr?.message || '';
-      if (
-        errMsg.includes('full name is required') ||
-        errMsg.includes('star rating') ||
-        errMsg.includes('at least 10 characters') ||
-        errMsg.includes('valid website') ||
-        errMsg.includes('Security challenge') ||
-        errMsg.includes('already been submitted recently')
-      ) {
-        throw networkOrValErr;
-      }
-      console.warn('Network API post failed or returned HTML, using reliable local persistence:', networkOrValErr);
+      const altData = await parseResponse<{ message: string; review_id?: string; id?: number }>(
+        altRes,
+        'Failed to submit client review'
+      );
+      return {
+        message: altData.message || 'Thank you! Your client review has been submitted successfully and recorded for verification.',
+        review_id: altData.review_id || (altData.id ? String(altData.id) : undefined)
+      };
     }
 
-    // Reliable fallback: Record submission locally so review is never lost and user gets immediate confirmation
-    const generatedId = `HSQ-REV-${Date.now().toString().slice(-6)}`;
-    try {
-      const stored = localStorage.getItem('h_square_submitted_reviews');
-      const list = stored ? JSON.parse(stored) : [];
-      list.push({
-        id: Date.now(),
-        review_id: generatedId,
-        reviewer_name: reviewData.reviewer_name.trim(),
-        business_name: reviewData.business_name?.trim() || '',
-        location: reviewData.location?.trim() || '',
-        project_name: reviewData.project_name || 'Custom Solution',
-        website_url: reviewData.website_url || '',
-        rating: reviewData.rating,
-        review_text: reviewData.review_text.trim(),
-        status: 'pending',
-        is_visible: 0,
-        is_verified: 0,
-        created_at: new Date().toISOString()
-      });
-      localStorage.setItem('h_square_submitted_reviews', JSON.stringify(list));
-    } catch (e) {
-      console.warn('Storage error:', e);
-    }
-
+    const data = await parseResponse<{ message: string; review_id?: string; id?: number }>(
+      res,
+      'Failed to submit client review'
+    );
     return {
-      message: 'Thank you! Your client review has been submitted successfully and recorded for verification.',
-      review_id: generatedId
+      message: data.message || 'Thank you! Your client review has been submitted successfully and recorded for verification.',
+      review_id: data.review_id || (data.id ? String(data.id) : undefined)
     };
   },
   getAdminReviews: async (params?: {
@@ -575,44 +443,20 @@ export const api = {
     captcha_answer?: number;
     captcha_expected?: number;
   }): Promise<{ message: string; enquiryId?: number; lead_id?: string; success?: boolean }> => {
-    try {
-      const res = await fetch(`${API_BASE}/enquiries/submit`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(enquiryData)
-      });
-      const contentType = res.headers.get('content-type') || '';
-      if (res.ok && contentType.includes('application/json')) {
-        const data = await res.json();
-        return {
-          success: true,
-          message: data.message || 'Thank you! Your project enquiry has been submitted. The H SQUARE team will contact you shortly.',
-          enquiryId: data.enquiryId || data.id,
-          lead_id: data.lead_id || `HSQ-LEAD-${Math.random().toString(36).substring(2, 8).toUpperCase()}`
-        };
-      }
-    } catch (e) {
-      console.warn('Primary enquiry endpoint failed, using fallback:', e);
-    }
-
-    const fallbackLeadId = `HSQ-LEAD-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
-    try {
-      const stored = localStorage.getItem('h_square_submitted_enquiries');
-      const list = stored ? JSON.parse(stored) : [];
-      list.push({
-        id: Date.now(),
-        lead_id: fallbackLeadId,
-        ...enquiryData,
-        status: 'new',
-        created_at: new Date().toISOString()
-      });
-      localStorage.setItem('h_square_submitted_enquiries', JSON.stringify(list));
-    } catch (e) {}
-
+    const res = await fetch(`${API_BASE}/enquiries/submit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(enquiryData)
+    });
+    const data = await parseResponse<{ message: string; enquiryId?: number; id?: number; lead_id?: string }>(
+      res,
+      'Failed to submit project enquiry'
+    );
     return {
       success: true,
-      message: 'Thank you! Your project enquiry has been submitted. The H SQUARE team will contact you shortly.',
-      lead_id: fallbackLeadId
+      message: data.message || 'Thank you! Your project enquiry has been submitted. The H SQUARE team will contact you shortly.',
+      enquiryId: data.enquiryId || data.id,
+      lead_id: data.lead_id
     };
   },
   getAdminEnquiries: async (params?: {
@@ -726,8 +570,9 @@ export const api = {
 
     return parseResponse<{ files: Array<{ url: string; filename: string }> }>(res, 'Failed to upload files');
   },
-  deleteUploadedFile: async (filename: string): Promise<{ message: string }> => {
-    const res = await fetch(`${API_BASE}/upload/${encodeURIComponent(filename)}`, {
+  deleteUploadedFile: async (filenameOrUrl: string): Promise<{ message: string }> => {
+    const cleanName = filenameOrUrl.split('?')[0].split('/').pop() || filenameOrUrl;
+    const res = await fetch(`${API_BASE}/upload/${encodeURIComponent(cleanName)}`, {
       method: 'DELETE',
       headers: getAuthHeaders()
     });

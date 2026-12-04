@@ -40,12 +40,29 @@ app.use((req, res, next) => {
   next();
 });
 
-// Dynamic CORS configuration (supports custom production domains, preview URLs, or all origins)
-const corsOriginSetting = process.env.CORS_ORIGIN;
+// Dynamic CORS configuration: allow production frontend + approved local dev origins + any configured CORS_ORIGIN
+const defaultAllowedOrigins = [
+  'https://pivotech07.netlify.app',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:4173',
+  'http://127.0.0.1:4173'
+];
+const corsOriginSetting = process.env.CORS_ORIGIN?.trim();
+const configuredOrigins = corsOriginSetting && corsOriginSetting !== '*'
+  ? corsOriginSetting.split(',').map(s => s.trim()).filter(Boolean)
+  : [];
+const allowedOrigins = new Set([...defaultAllowedOrigins, ...configuredOrigins]);
+
 const corsOptions = {
-  origin: corsOriginSetting
-    ? (corsOriginSetting.includes(',') ? corsOriginSetting.split(',').map(s => s.trim()) : corsOriginSetting)
-    : '*',
+  origin: (origin, callback) => {
+    // Allow non-browser / same-origin server requests (curl, health probes, Render checks)
+    if (!origin) return callback(null, true);
+    if (corsOriginSetting === '*' || allowedOrigins.has(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS origin not allowed: ${origin}`));
+  },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 };
