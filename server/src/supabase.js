@@ -10,13 +10,20 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 dotenv.config();
 
-const SUPABASE_URL = process.env.SUPABASE_URL?.trim();
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-export const STORAGE_BUCKET = process.env.SUPABASE_STORAGE_BUCKET?.trim() || 'hsquare-assets';
+const cleanEnv = (val) => val?.trim().replace(/^["']|["']$/g, '');
 
-if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+const SUPABASE_URL = cleanEnv(process.env.SUPABASE_URL);
+const SUPABASE_SERVICE_ROLE_KEY = cleanEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
+export const STORAGE_BUCKET = cleanEnv(process.env.SUPABASE_STORAGE_BUCKET) || 'hsquare-assets';
+
+const missingVars = [];
+if (!SUPABASE_URL) missingVars.push('SUPABASE_URL');
+if (!SUPABASE_SERVICE_ROLE_KEY) missingVars.push('SUPABASE_SERVICE_ROLE_KEY');
+
+if (missingVars.length > 0) {
   throw new Error(
-    '[Supabase Config Error] SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set in server/.env or environment variables.'
+    `[Supabase Config Error] Missing required server environment variable(s): ${missingVars.join(', ')}. ` +
+    'Set them in server/.env (local) or Render Dashboard -> Environment (production).'
   );
 }
 
