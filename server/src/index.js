@@ -29,6 +29,7 @@ console.log(`[Database] Using Supabase PostgreSQL & Storage bucket: ${STORAGE_BU
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+app.set('trust proxy', 1);
 
 // Security hardening
 app.disable('x-powered-by');
@@ -40,7 +41,8 @@ app.use((req, res, next) => {
   next();
 });
 
-// Dynamic CORS configuration: allow production frontend + approved local dev origins + any configured CORS_ORIGIN
+// Dynamic CORS configuration: allow same-origin (any deployed Render/custom host),
+// production Netlify frontend, approved local dev origins, and any configured CORS_ORIGIN.
 const defaultAllowedOrigins = [
   'https://pivotech07.netlify.app',
   'http://localhost:5173',
@@ -54,19 +56,30 @@ const configuredOrigins = corsOriginSetting && corsOriginSetting !== '*'
   : [];
 const allowedOrigins = new Set([...defaultAllowedOrigins, ...configuredOrigins]);
 
-const corsOptions = {
-  origin: (origin, callback) => {
-    // Allow non-browser / same-origin server requests (curl, health probes, Render checks)
-    if (!origin) return callback(null, true);
-    if (corsOriginSetting === '*' || allowedOrigins.has(origin)) {
-      return callback(null, true);
+app.use(cors((req, callback) => {
+  const origin = req.headers.origin;
+  const reqHost = req.headers['x-forwarded-host'] || req.headers.host;
+
+  let isSameOrigin = false;
+  if (origin && reqHost) {
+    try {
+      isSameOrigin = new URL(origin).host.toLowerCase() === String(reqHost).toLowerCase();
+    } catch {
+      isSameOrigin = false;
     }
-    return callback(new Error(`CORS origin not allowed: ${origin}`));
-  },
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
-};
-app.use(cors(corsOptions));
+  }
+
+  const isAllowed = !origin || isSameOrigin || corsOriginSetting === '*' || allowedOrigins.has(origin);
+  if (isAllowed) {
+    return callback(null, {
+      origin: true,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization']
+    });
+  }
+
+  return callback(new Error(`CORS origin not allowed: ${origin}`));
+}));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
