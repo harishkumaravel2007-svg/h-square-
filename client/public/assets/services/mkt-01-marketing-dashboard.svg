@@ -13,7 +13,7 @@
   <circle cx="40" cy="20" r="5" fill="#FFBD2E" />
   <circle cx="56" cy="20" r="5" fill="#27C93F" />
   <rect x="80" y="10" width="400" height="20" rx="6" fill="#152342" />
-  <text x="280" y="24" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" text-anchor="middle">PIVO TECH Multi-Channel Growth & Marketing Performance Suite</text>
+  <text x="280" y="24" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" text-anchor="middle">H SQUARE Multi-Channel Growth & Marketing Performance Suite</text>
   <circle cx="760" cy="20" r="3" fill="#C6A15B" />
 
 
@@ -50,7 +50,7 @@
   <g transform="translate(40, 220)">
     <rect width="470" height="250" rx="12" fill="#131F38" stroke="#253556" stroke-width="1" />
     <text x="20" y="30" fill="#FFFFFF" font-family="sans-serif" font-size="14" font-weight="bold">Campaign Growth &amp; Conversion Trajectory</text>
-    <text x="20" y="48" fill="#94A3B8" font-family="sans-serif" font-size="11">Cumulative performance after PIVO TECH strategic brand positioning</text>
+    <text x="20" y="48" fill="#94A3B8" font-family="sans-serif" font-size="11">Cumulative performance after H SQUARE strategic brand positioning</text>
 
     <!-- Grid -->
     <line x1="40" y1="90" x2="440" y2="90" stroke="#1E293B" stroke-dasharray="3 3" />

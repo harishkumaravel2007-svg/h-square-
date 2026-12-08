@@ -10,12 +10,12 @@ Allow: /
 Disallow: /admin
 Disallow: /api/admin/
 
-Sitemap: https://pivotech.in/sitemap.xml
+Sitemap: https://hsquare.in/sitemap.xml
 `);
 });
 
 router.get('/sitemap.xml', async (req, res) => {
-  const baseUrl = 'https://pivotech.in';
+  const baseUrl = 'https://hsquare.in';
   const now = new Date().toISOString().split('T')[0];
 
   const staticRoutes = [

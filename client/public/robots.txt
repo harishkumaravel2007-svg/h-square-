@@ -4,4 +4,4 @@ Disallow: /admin
 Disallow: /admin/
 Disallow: /api/
 
-Sitemap: https://pivotech.in/sitemap.xml
+Sitemap: https://hsquare.in/sitemap.xml

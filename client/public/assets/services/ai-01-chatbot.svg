@@ -21,7 +21,7 @@
   <circle cx="40" cy="20" r="5" fill="#FFBD2E" />
   <circle cx="56" cy="20" r="5" fill="#27C93F" />
   <rect x="80" y="10" width="400" height="20" rx="6" fill="#152342" />
-  <text x="280" y="24" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" text-anchor="middle">PIVO TECH Autonomous Conversational AI Assistant — Live Session</text>
+  <text x="280" y="24" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" text-anchor="middle">H SQUARE Autonomous Conversational AI Assistant — Live Session</text>
   <circle cx="760" cy="20" r="3" fill="#C6A15B" />
 
 
@@ -38,7 +38,7 @@
     <circle cx="40" cy="32" r="18" fill="#101B33" stroke="#C6A15B" stroke-width="2" />
     <text x="40" y="37" fill="#C6A15B" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor="middle">AI</text>
     <circle cx="52" cy="44" r="5" fill="#22C55E" />
-    <text x="70" y="28" fill="#FFFFFF" font-family="sans-serif" font-size="14" font-weight="bold">PIVO TECH Enterprise Assistant</text>
+    <text x="70" y="28" fill="#FFFFFF" font-family="sans-serif" font-size="14" font-weight="bold">H SQUARE Enterprise Assistant</text>
     <text x="70" y="46" fill="#94A3B8" font-family="sans-serif" font-size="11">Trained on Custom Enterprise Knowledge • 24/7 Active • 0.3s Latency</text>
     <rect x="490" y="20" width="90" height="26" rx="6" fill="#22C55E" fill-opacity="0.15" stroke="#22C55E" stroke-width="1" />
     <text x="535" y="37" fill="#22C55E" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle">ONLINE</text>
@@ -46,7 +46,7 @@
     <!-- Message 1: User -->
     <g transform="translate(180, 85)">
       <rect width="395" height="46" rx="12" fill="#2563EB" />
-      <text x="16" y="20" fill="#FFFFFF" font-family="sans-serif" font-size="12" font-weight="500">How can PIVO TECH automate our customer support &amp; WhatsApp inquiries?</text>
+      <text x="16" y="20" fill="#FFFFFF" font-family="sans-serif" font-size="12" font-weight="500">How can H SQUARE automate our customer support &amp; WhatsApp inquiries?</text>
       <text x="16" y="36" fill="#BFDBFE" font-family="sans-serif" font-size="10">Delivered 10:42 AM</text>
     </g>
 
