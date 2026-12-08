@@ -35,7 +35,7 @@ export const AdminLogin: React.FC = () => {
     setLoading(true);
 
     try {
-      const res = await api.login(username.trim(), password);
+      const res = await api.login(username.trim(), password.trim());
       login(res.token, res.user);
       navigate('/admin');
     } catch (err: any) {
@@ -189,6 +189,9 @@ export const AdminLogin: React.FC = () => {
                 <input
                   type="text"
                   required
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Admin username"

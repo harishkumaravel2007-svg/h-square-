@@ -84,7 +84,7 @@ router.post('/login', async (req, res) => {
   const { data: user, error } = await supabase
     .from('admin_users')
     .select('*')
-    .eq('username', username.trim())
+    .ilike('username', username.trim())
     .maybeSingle();
 
   if (error) {
